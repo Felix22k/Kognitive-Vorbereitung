@@ -7,13 +7,13 @@ import { createRng } from '../core/rng';
 import type { Generator, Item } from '../core/types';
 import { baseValidate, type AnswerValue } from './common';
 
-const data = (a: unknown): Record<string, unknown> | null => {
+export const data = (a: unknown): Record<string, unknown> | null => {
   const v = a as AnswerValue;
   return v && v.type === 'block' ? v.data : null;
 };
-const clampLevel = (l: number) => Math.max(1, Math.min(10, Math.round(l)));
+export const clampLevel = (l: number) => Math.max(1, Math.min(10, Math.round(l)));
 
-function block<P>(
+export function block<P>(
   moduleId: string,
   seed: number,
   level: number,
@@ -43,7 +43,12 @@ export interface TrialResult {
   resp: number;
   rtMs: number | null;
   correct: boolean;
+  /** vor dem Reiz oder schneller als 100 ms gedrückt (Vorwegnahme), zählt als Fehler */
+  early?: boolean;
 }
+
+/** Reaktionen unter dieser Zeit gelten als vorweggenommen, nicht als echte Reaktion. */
+export const ANTICIPATION_MS = 100;
 
 // ---------- Wahlreaktion ----------
 

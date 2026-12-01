@@ -21,6 +21,8 @@ Alles läuft lokal im Browser. Kein Backend, keine Anmeldung, kein Tracking.
 | Kurz- und Vollsimulation mit Bericht und Vergleich, Vigilanz einzeln                                  | fertig                       |
 | Belastungsmodus, Vergleich ausgeruht gegen belastet, „Schwächen üben“                                 | fertig                       |
 | Fortschritt, Fehlerprotokoll, gemeldete Aufgaben, Debug-Seite, Offline-Nutzung (PWA)                  | fertig                       |
+| Standort-Test (6 Module, Ampel, Vergleich mit Erstversuch, Fortsetzen)                                | fertig                       |
+| Doppelaufgabe (SIMKAP-ähnlich), visuelles Gedächtnis, Anagramme, Touch-Bedienung                      | fertig                       |
 | Gestaltung von Heute und Dashboard                                                                    | offen (gemeinsam am Schluss) |
 
 ## Start
@@ -259,6 +261,32 @@ Wo der Bau-Prompt nichts festlegt, gilt:
 **Offline (PWA)**
 
 - Manifest und Service Worker: Die Seite selbst wird zuerst aus dem Netz geladen (Updates kommen sofort), gebaute Dateien aus dem Cache. Nach dem ersten Besuch läuft die App ohne Netz und lässt sich auf dem Handy zum Startbildschirm hinzufügen.
+
+**Standort-Test**
+
+- Sechs Module mit festen Einstellungen, damit Durchläufe vergleichbar bleiben: Reaktion (Wahlreaktion, 4 Felder, Stufe 5), Daueraufmerksamkeit (Vigilanz 5 min, Takt 600 ms, 2 % Signale), Determination (4 min adaptiv), visuelles Gedächtnis (6 Durchgänge ab Stufe 4), Doppelaufgabe (Stufe 4), Figurenreihen (10 Aufgaben ab Stufe 5). Etwa 25 Minuten.
+- Ampel je Modul nach eigenen Richtwerten (zum Beispiel Reaktion grün bis 450 ms bei höchstens 10 % Fehlern). Das sind keine Werte einer Einheit und kein Vergleich mit anderen Bewerbern, weil es dafür keine echten Vergleichsdaten gibt. Der Bericht vergleicht stattdessen mit dem eigenen Erstversuch und dem letzten Durchlauf.
+- Jedes Modul ist eine eigene Sitzung; der Test lässt sich zwischen den Modulen unterbrechen und später fortsetzen. Kennwerte werden beim Anzeigen aus den gespeicherten Antworten gerechnet (Block-Aufgaben werden dafür aus Seed und Stufe neu erzeugt).
+
+**Doppelaufgabe (SIMKAP-ähnlich)**
+
+- Eigene Aufgabe nach dem Prinzip „zwei Aufgaben gleichzeitig“, keine Kopie des geschützten Tests: Zeichenpaare aus verwechselbaren Zeichen vergleichen (gleich J, ungleich F), in Phase 2 zusätzlich Rechenaufgaben mit vier Antworten und Zeitfenster (15 bis 8,7 s je nach Stufe).
+- Phase 1 (1 min) misst das Grundtempo, Phase 2 (2 bis 4 min) die Leistung unter Doppelbelastung. Kennwerte: richtige Vergleiche pro Minute in beiden Phasen, Genauigkeit, Rechenquote, Leistungsabfall in Prozent. Geschafft ab 90 % Vergleichsgenauigkeit und 70 % Rechenaufgaben.
+
+**Visuelles Gedächtnis**
+
+- 3 bis 10 Symbole auf 4 × 4 bis 6 × 6 Feldern, 6 bis 12 s Einprägen, danach wird jedes Symbol einzeln abgefragt. Ab Stufe 5 kommt manchmal ein Symbol, das nicht gezeigt wurde („war nicht dabei“). Treppe wie bei den Spannen.
+
+**Anagramme**
+
+- 130 Wörter mit 4 bis 11 Buchstaben. Aufgenommen wurden nur Wörter, die nach Prüfung kein anderes geläufiges Wort als Anagramm haben (Regal/Lager, Tisch/Stich, Insel/Linse, Hafen/Fahne, Gabel/Belag und ähnliche sind deshalb nicht dabei). Eingabe ohne Groß- und Kleinschreibung, Umlaute auch als ae/oe/ue. Wer eine andere gültige Lösung findet, meldet die Aufgabe.
+
+**Touch-Bedienung und typische Fehler**
+
+- Wahlreaktion, Determination, Farb-Wort-Interferenz, Vigilanz-Uhr, Rechenkette und die neuen Module lassen sich per Fingertipp bedienen (Reaktion auf `pointerdown`, ohne Klickverzögerung). Am Rechner mit Maus werden die Tippflächen ausgeblendet, weil im echten Test eine Tastatur benutzt wird.
+- Reaktionstest: Drücken vor dem Reiz oder schneller als 100 ms gilt als Vorwegnahme und zählt als Fehler („zu früh“).
+- Jede Anleitung nennt den typischen Fehler des Aufgabentyps und eine Strategie dagegen.
+- Simulationen lassen sich nach einer Unterbrechung ab dem nächsten offenen Teil fortsetzen (Simulation → Bisherige Simulationen → Fortsetzen).
 
 **Debug-Seite**
 

@@ -22,6 +22,10 @@ import { CityMap, WegeBlock } from './Wege';
 import { DurchstreichenBlock, RechenketteBlock, SymbolZahlBlock } from './Konzentration';
 import { DeterminationBlock, StroopBlock, WahlBlock } from './Reaktion';
 import { VigilanzBlock, VigilanzResult } from './Vigilanz';
+import { DoppelBlock, DoppelResult } from './Doppel';
+import { VisMemBlock, VisMemResult } from './VisMem';
+import type { VmItem } from '../../generators/visgedaechtnis';
+import type { DaItem } from '../../generators/doppelaufgabe';
 import {
   DT_NAMES,
   dtScore,
@@ -61,6 +65,10 @@ export function BlockView(props: BlockProps<Item>) {
       return <StroopBlock {...(props as BlockProps<StItem>)} />;
     case 'vigilanz':
       return <VigilanzBlock {...(props as BlockProps<VgItem>)} />;
+    case 'doppelaufgabe':
+      return <DoppelBlock {...(props as BlockProps<DaItem>)} />;
+    case 'visgedaechtnis':
+      return <VisMemBlock {...(props as BlockProps<VmItem>)} />;
     default:
       return <div>Unbekanntes Modul</div>;
   }
@@ -308,13 +316,14 @@ export function BlockResultView({ item, data }: { item: Item; data?: Record<stri
               ],
               [
                 'Fehlreaktionen',
-                res.filter((r, i) => !it.prompt.trials[i]?.go && r.resp !== -1).length,
+                res.filter((r, i) => !it.prompt.trials[i]?.go && r.resp !== -1 && !r.early).length,
               ],
             ]
           : [
-              ['falsche Taste', res.filter((r) => r.resp >= 0 && !r.correct).length],
+              ['falsche Taste', res.filter((r) => r.resp >= 0 && !r.correct && !r.early).length],
               ['zu langsam', res.filter((r) => r.resp === -1).length],
             ];
+      extra.push(['zu früh', res.filter((r) => r.early).length]);
       return (
         <Stats
           items={[
@@ -372,6 +381,10 @@ export function BlockResultView({ item, data }: { item: Item; data?: Record<stri
     }
     case 'vigilanz':
       return <VigilanzResult item={item as VgItem} data={data} />;
+    case 'doppelaufgabe':
+      return <DoppelResult item={item as DaItem} data={data} />;
+    case 'visgedaechtnis':
+      return <VisMemResult item={item as VmItem} data={data} />;
     default:
       return <div style={{ whiteSpace: 'pre-line' }}>{item.explanation}</div>;
   }

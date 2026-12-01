@@ -71,8 +71,14 @@ export function VigilanzBlock({ item, onDone }: BlockProps<VgItem>) {
   }, [started]);
 
   useKeys((e) => {
-    if (e.key !== ' ' || !started) return;
+    if (e.key !== ' ') return;
     e.preventDefault();
+    press();
+  }, started);
+
+  /** Leertaste oder Antippen des Bildschirms */
+  function press() {
+    if (!started) return;
     const now = performance.now() - t0.current;
     const pending = [...signals.current].reverse().find((s) => !s.hit && now - s.t <= p.windowMs);
     if (pending) {
@@ -84,11 +90,18 @@ export function VigilanzBlock({ item, onDone }: BlockProps<VgItem>) {
       if (feedback) setFlash('bad');
     }
     if (feedback) setTimeout(() => setFlash(null), 300);
-  }, started);
+  }
 
   const R = 160;
   return (
-    <div className="vig-overlay">
+    <div
+      className="vig-overlay"
+      onPointerDown={(e) => {
+        if ((e.target as HTMLElement).closest('button, a')) return;
+        e.preventDefault();
+        press();
+      }}
+    >
       <svg viewBox="-200 -200 400 400" className="vig-clock" aria-label="Vigilanz-Uhr">
         {Array.from({ length: MARKS }, (_, i) => {
           const a = (i / MARKS) * 2 * Math.PI - Math.PI / 2;
@@ -113,8 +126,8 @@ export function VigilanzBlock({ item, onDone }: BlockProps<VgItem>) {
       </svg>
       <div className="vig-hint">
         {started
-          ? 'Leertaste beim Doppelsprung · Abbrechen mit Esc'
-          : 'Gleich startet die Uhr. Leertaste, sobald der Punkt zwei Positionen auf einmal springt.'}
+          ? 'Leertaste oder Bildschirm antippen beim Doppelsprung · Abbrechen mit Esc'
+          : 'Gleich startet die Uhr. Leertaste oder Bildschirm antippen, sobald der Punkt zwei Positionen auf einmal springt.'}
       </div>
     </div>
   );

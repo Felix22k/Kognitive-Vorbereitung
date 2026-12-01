@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { playTone } from '../../core/audio';
 import {
+  ANTICIPATION_MS,
   DT_COLORS,
   DT_NAMES,
   STROOP_COLORS,
@@ -45,14 +46,27 @@ export function WahlBlock({ item, mode, settings, onDone }: BlockProps<WrItem>) 
   const results = useRef<TrialResult[]>([]);
   const sound = settings?.sound !== false;
 
-  const record = (resp: number, rt: number | null) => {
+  const record = (resp: number, rt: number | null, early = false) => {
     if (responded.current) return;
     responded.current = true;
     const t = p.trials[i];
-    const correct = p.variant === 'wahl' ? resp === t.pos : t.go ? resp === 0 : resp === -1;
-    results.current.push({ resp, rtMs: rt, correct });
+    const correct =
+      !early && (p.variant === 'wahl' ? resp === t.pos : t.go ? resp === 0 : resp === -1);
+    results.current.push(early ? { resp, rtMs: rt, correct, early } : { resp, rtMs: rt, correct });
     if (mode === 'lernen') setFlash(correct ? 'ok' : 'bad');
     setActive(false);
+  };
+
+  /** Taste oder Fingertipp: k = Feld (Wahl) bzw. 0 = Reaktion (Go/No-Go) */
+  const press = (k: number) => {
+    if (!started || i >= p.trials.length || responded.current) return;
+    if (!active) {
+      // vor dem Reiz gedrückt: Vorwegnahme, zählt als Fehler
+      record(k, null, true);
+      return;
+    }
+    const rt = Math.round(performance.now() - shownAt.current);
+    record(k, rt, rt < ANTICIPATION_MS);
   };
 
   useEffect(() => {
@@ -84,14 +98,12 @@ export function WahlBlock({ item, mode, settings, onDone }: BlockProps<WrItem>) 
   }, [i, started]);
 
   useKeys((e) => {
-    if (!active) return;
-    const rt = Math.round(performance.now() - shownAt.current);
     if (p.variant === 'wahl') {
       const k = WAHL_KEYS.indexOf(e.key.toLowerCase());
-      if (k >= 0) record(k, rt);
+      if (k >= 0) press(k);
     } else if (e.key === ' ') {
       e.preventDefault();
-      record(0, rt);
+      press(0);
     }
   }, started);
 
@@ -100,17 +112,25 @@ export function WahlBlock({ item, mode, settings, onDone }: BlockProps<WrItem>) 
     <div className="block-center">
       <div className="block-hint">
         {p.variant === 'wahl'
-          ? 'Leuchtet ein Feld, sofort die passende Taste: D, F, J oder K.'
-          : 'Nur reagieren (Leertaste), wenn das Feld GELB ist UND ein Ton kommt.'}
+          ? 'Leuchtet ein Feld, sofort die passende Taste (D, F, J, K) oder das Feld antippen. Zu früh drücken zählt als Fehler.'
+          : 'Nur reagieren (Leertaste oder Feld antippen), wenn das Feld GELB ist UND ein Ton kommt.'}
       </div>
       {!started ? (
         <Countdown onEnd={() => setStarted(true)} />
       ) : p.variant === 'wahl' ? (
         <div className={'wahl-row' + (flash ? ' flash-' + flash : '')}>
           {WAHL_KEYS.map((k, idx) => (
-            <div key={k} className={'wahl-field' + (active && t.pos === idx ? ' on' : '')}>
+            <button
+              key={k}
+              className={'wahl-field' + (active && t.pos === idx ? ' on' : '')}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                press(idx);
+              }}
+              aria-label={`Feld ${idx + 1}`}
+            >
               <span>{k.toUpperCase()}</span>
-            </div>
+            </button>
           ))}
         </div>
       ) : (
@@ -118,6 +138,12 @@ export function WahlBlock({ item, mode, settings, onDone }: BlockProps<WrItem>) 
           <div
             className="gonogo-field"
             style={{ background: active ? (t.yellow ? '#facc15' : '#3b82f6') : '#e5e5e5' }}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              press(0);
+            }}
+            role="button"
+            aria-label="Reagieren"
           >
             {active && t.tone && !sound && <span className="tone-sign">♪</span>}
           </div>
@@ -209,6 +235,12 @@ export function DeterminationBlock({ item, mode, settings, onDone }: BlockProps<
     const k = keys.indexOf(e.key === ' ' ? ' ' : e.key.toLowerCase());
     if (k < 0) return;
     e.preventDefault();
+    press(k);
+  }, started);
+
+  /** Antwort per Taste oder Fingertipp: k = Reizart 0 bis 6 */
+  function press(k: number) {
+    if (!started) return;
     const c = cur.current;
     if (!c || c.done) return;
     const now = performance.now();
@@ -229,7 +261,7 @@ export function DeterminationBlock({ item, mode, settings, onDone }: BlockProps<
       setStim(null);
       setTimeout(() => setIdx((x) => (x === c.i ? x + 1 : x)), 120);
     }
-  }, started);
+  }
 
   const legend = (
     <div className="dt-legend">
@@ -269,6 +301,22 @@ export function DeterminationBlock({ item, mode, settings, onDone }: BlockProps<
               ))}
           </div>
           {showLegend && legend}
+          <div className="touch-pad dt-pad" aria-label="Antworttasten">
+            {DT_NAMES.map((n, k) => (
+              <button
+                key={k}
+                className="touch-key"
+                style={k < 5 ? { background: DT_COLORS[k] } : undefined}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  press(k);
+                }}
+                aria-label={n}
+              >
+                {k < 5 ? '' : k === 5 ? '♪ hoch' : '♪ tief'}
+              </button>
+            ))}
+          </div>
           <div className="muted-ink small">
             noch {fmtSec(left)} · Legende ein/aus mit <kbd>L</kbd>
           </div>
@@ -321,10 +369,13 @@ export function StroopBlock({ item, mode, onDone }: BlockProps<StItem>) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, started]);
 
-  useKeys((e) => {
+  const press = (k: number) => {
     if (!active) return;
+    record(k, Math.round(performance.now() - shownAt.current));
+  };
+  useKeys((e) => {
     const k = STROOP_KEYS.indexOf(e.key.toLowerCase());
-    if (k >= 0) record(k, Math.round(performance.now() - shownAt.current));
+    if (k >= 0) press(k);
   }, started);
 
   const t = p.trials[Math.min(i, p.trials.length - 1)];
@@ -349,6 +400,22 @@ export function StroopBlock({ item, mode, onDone }: BlockProps<StItem>) {
           </span>
         ))}
       </div>
+      {started && (
+        <div className="touch-pad" aria-label="Antworttasten">
+          {STROOP_NAMES.map((n, k) => (
+            <button
+              key={k}
+              className="touch-key"
+              style={{ background: STROOP_COLORS[k] }}
+              onPointerDown={(e) => {
+                e.preventDefault();
+                press(k);
+              }}
+              aria-label={n.toLowerCase()}
+            />
+          ))}
+        </div>
+      )}
       <div className="muted-ink small">
         {Math.min(i + 1, p.trials.length)} von {p.trials.length}
       </div>

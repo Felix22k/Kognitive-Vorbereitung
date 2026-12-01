@@ -30,6 +30,9 @@ import {
   wortanalogienGenerator,
 } from '../generators/sprache';
 import { technikGenerator } from '../generators/technik';
+import { doppelaufgabeGenerator } from '../generators/doppelaufgabe';
+import { visGedaechtnisGenerator } from '../generators/visgedaechtnis';
+import { anagrammeGenerator } from '../generators/anagramme';
 import { textaufgabenGenerator } from '../generators/textaufgaben';
 
 export interface ModuleOption {
@@ -89,7 +92,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 1,
     generator: kopfrechnenGenerator as Generator,
     instructions:
-      'Rechne die Aufgabe im Kopf und tippe das Ergebnis ein. Dezimalzahlen mit Komma oder Punkt, Brüche als 3/4. Enter bestätigt. Punkt vor Strich beachten.',
+      'Rechne die Aufgabe im Kopf und tippe das Ergebnis ein. Dezimalzahlen mit Komma oder Punkt, Brüche als 3/4. Enter bestätigt. Punkt vor Strich beachten. Typischer Fehler: Punkt vor Strich übersehen oder bei Prozent den falschen Grundwert nehmen. Strategie: zerlegen (48 · 25 = 48 · 100 : 4) und grob überschlagen, ob das Ergebnis passen kann.',
     exampleLevels: [1, 4],
     itemsLernen: 12,
     itemsTest: 15,
@@ -103,7 +106,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 6,
     generator: textaufgabenGenerator as Generator,
     instructions:
-      'Lies die Aufgabe, rechne (Papier und Stift sind erlaubt) und wähle das Ergebnis. Die falschen Antworten entstehen aus typischen Denkfehlern, zum Beispiel Dreisatz in die falsche Richtung, Prozent vom falschen Grundwert oder vergessene Einheiten. Auswahl mit A bis D oder 1 bis 4, Enter bestätigt.',
+      'Lies die Aufgabe, rechne (Papier und Stift sind erlaubt) und wähle das Ergebnis. Die falschen Antworten entstehen aus typischen Denkfehlern, zum Beispiel Dreisatz in die falsche Richtung, Prozent vom falschen Grundwert oder vergessene Einheiten. Auswahl mit A bis D oder 1 bis 4, Enter bestätigt. Typischer Fehler: Dreisatz in die falsche Richtung (mehr Leute, mehr Zeit). Strategie: erst fragen „je mehr, desto mehr oder desto weniger?“, dann rechnen und Einheiten mitschreiben.',
     exampleLevels: [2, 5],
     itemsLernen: 8,
     itemsTest: 10,
@@ -117,7 +120,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 1,
     generator: zahlenreihenGenerator as Generator,
     instructions:
-      'Die Zahlen folgen einer Regel. Finde sie und tippe die Zahl ein, die an die Stelle des Fragezeichens gehört. Tipp: Bilde zuerst die Differenzen zwischen den Gliedern. Ab Stufe 7 kann auch ein Glied in der Mitte fehlen.',
+      'Die Zahlen folgen einer Regel. Finde sie und tippe die Zahl ein, die an die Stelle des Fragezeichens gehört. Tipp: Bilde zuerst die Differenzen zwischen den Gliedern. Ab Stufe 7 kann auch ein Glied in der Mitte fehlen. Typischer Fehler: nach der ersten passenden Differenz aufhören. Strategie: die Regel an allen Gliedern prüfen, dann erst eintippen.',
     exampleLevels: [1, 3],
     itemsLernen: 10,
     itemsTest: 12,
@@ -131,7 +134,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 6,
     generator: wortanalogienGenerator as Generator,
     instructions:
-      'Das erste Wortpaar steht in einer bestimmten Beziehung (zum Beispiel Gegenteil, Teil und Ganzes, Werkzeug und Zweck). Finde das Wort, das zum dritten Wort in derselben Beziehung steht. Ab Stufe 8 fehlen zwei Wörter: Dann wählst du ein Wortpaar. Auswahl mit A bis E oder 1 bis 5, Enter bestätigt.',
+      'Das erste Wortpaar steht in einer bestimmten Beziehung (zum Beispiel Gegenteil, Teil und Ganzes, Werkzeug und Zweck). Finde das Wort, das zum dritten Wort in derselben Beziehung steht. Ab Stufe 8 fehlen zwei Wörter: Dann wählst du ein Wortpaar. Auswahl mit A bis E oder 1 bis 5, Enter bestätigt. Typischer Fehler: ein Wort wählen, das nur thematisch passt. Strategie: die Beziehung des ersten Paars als Satz formulieren („Ein Hammer schlägt einen Nagel ein“) und auf das zweite Paar übertragen.',
     exampleLevels: [1, 8],
     itemsLernen: 12,
     itemsTest: 15,
@@ -145,11 +148,25 @@ export const MODULES: ModuleDef[] = [
     milestone: 6,
     generator: begriffeGenerator as Generator,
     instructions:
-      'Drei Aufgabenarten: Welcher Begriff passt nicht? Welcher Oberbegriff passt zu allen? Was haben zwei Begriffe gemeinsam? Ab Stufe 6 sind die falschen Antworten eng verwandt (zum Beispiel Blas- statt Saiteninstrumente). Auswahl mit Buchstaben oder Ziffern, Enter bestätigt.',
+      'Drei Aufgabenarten: Welcher Begriff passt nicht? Welcher Oberbegriff passt zu allen? Was haben zwei Begriffe gemeinsam? Ab Stufe 6 sind die falschen Antworten eng verwandt (zum Beispiel Blas- statt Saiteninstrumente). Auswahl mit Buchstaben oder Ziffern, Enter bestätigt. Typischer Fehler: an ein Merkmal denken, das nur zufällig passt (Farbe, Größe). Strategie: die engste gemeinsame Kategorie suchen, nicht die weiteste.',
     exampleLevels: [1, 6],
     itemsLernen: 12,
     itemsTest: 15,
     timeText: '20 bis 40 s',
+  },
+  {
+    id: 'anagramme',
+    areaId: 'sprache',
+    name: 'Anagramme',
+    description: 'Das versteckte Wort in durcheinandergewürfelten Buchstaben finden.',
+    milestone: 8,
+    generator: anagrammeGenerator as Generator,
+    instructions:
+      'Die Buchstaben eines Wortes stehen durcheinander. Tippe das Wort ein, Groß- und Kleinschreibung ist egal, Umlaute gehen auch als ae, oe, ue. Stufe 1 hat 4 bis 5 Buchstaben, Stufe 10 bis 11. Typischer Fehler: Buchstabe für Buchstabe von vorn probieren. Strategie: zuerst typische Gruppen suchen (sch, ch, ck, st, Endungen wie -ung, -er, -el, -en), dann mit dem Rest den Anfang bilden.',
+    exampleLevels: [1, 6],
+    itemsLernen: 10,
+    itemsTest: 12,
+    timeText: '20 bis 45 s',
   },
   {
     id: 'rechtschreibung',
@@ -159,7 +176,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 6,
     generator: rechtschreibungGenerator as Generator,
     instructions:
-      'Wähle die richtige Schreibweise, das passende Wort für die Lücke (das oder dass, seit oder seid …) oder den richtig geschriebenen Satz. Ab Stufe 5 fragt die Aufgabe manchmal nach dem FALSCH geschriebenen Wort, ab Stufe 6 kommt Getrennt- und Zusammenschreibung dazu. Grundlage ist die amtliche Rechtschreibung; wo zwei Schreibweisen erlaubt sind, steht nur eine zur Wahl.',
+      'Wähle die richtige Schreibweise, das passende Wort für die Lücke (das oder dass, seit oder seid …) oder den richtig geschriebenen Satz. Ab Stufe 5 fragt die Aufgabe manchmal nach dem FALSCH geschriebenen Wort, ab Stufe 6 kommt Getrennt- und Zusammenschreibung dazu. Grundlage ist die amtliche Rechtschreibung; wo zwei Schreibweisen erlaubt sind, steht nur eine zur Wahl. Typischer Fehler: nach Gefühl entscheiden. Strategie: Regeln anwenden (das/dass: Ersatzprobe mit „dieses“; Nominalisierung nach Artikel groß).',
     exampleLevels: [1, 6],
     itemsLernen: 15,
     itemsTest: 20,
@@ -173,7 +190,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 2,
     generator: matrizenGenerator as Generator,
     instructions:
-      'In jeder Zeile (ab Stufe 7 auch in jeder Spalte) gelten Regeln für einzelne Merkmale: Form, Anzahl, Füllung, Größe, Drehung, Linien. Finde für jedes Merkmal die Regel und wähle die Figur, die in das leere Feld gehört. Auswahl mit A bis H oder 1 bis 8, Enter bestätigt. Ab Stufe 8 kann auch ein anderes Feld als unten rechts fehlen.',
+      'In jeder Zeile (ab Stufe 7 auch in jeder Spalte) gelten Regeln für einzelne Merkmale: Form, Anzahl, Füllung, Größe, Drehung, Linien. Finde für jedes Merkmal die Regel und wähle die Figur, die in das leere Feld gehört. Auswahl mit A bis H oder 1 bis 8, Enter bestätigt. Ab Stufe 8 kann auch ein anderes Feld als unten rechts fehlen. Typischer Fehler: nur ein Merkmal betrachten. Strategie: Merkmal für Merkmal durchgehen (Form, Anzahl, Füllung, Größe, Drehung) und die Optionen ausschließen, die gegen eine Regel verstoßen.',
     exampleLevels: [1, 4],
     itemsLernen: 8,
     itemsTest: 12,
@@ -187,7 +204,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 2,
     generator: figurenreihenGenerator as Generator,
     instructions:
-      'Die fünf Figuren verändern sich nach festen Regeln: gleichmäßig (zum Beispiel jedes Mal 45° weiter gedreht) oder im Wechsel zwischen zwei Zuständen. Wähle die Figur, die an Stelle 6 kommt. Auswahl mit A bis E oder 1 bis 5, Enter bestätigt.',
+      'Die fünf Figuren verändern sich nach festen Regeln: gleichmäßig (zum Beispiel jedes Mal 45° weiter gedreht) oder im Wechsel zwischen zwei Zuständen. Wähle die Figur, die an Stelle 6 kommt. Auswahl mit A bis E oder 1 bis 5, Enter bestätigt. Typischer Fehler: die erste plausible Regel nehmen, ohne sie gegenzuprüfen. Strategie: die Regel an allen fünf Figuren nachvollziehen, dann gezielt die Optionen ausschließen.',
     exampleLevels: [1, 5],
     itemsLernen: 8,
     itemsTest: 10,
@@ -201,7 +218,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 6,
     generator: technikGenerator as Generator,
     instructions:
-      'Zu jeder Grafik gibt es eine Frage: Drehrichtung und Drehzahl von Zahnrädern und Riemenscheiben, Gleichgewicht am Hebel, Kraft und Seilweg am Flaschenzug, Kraft an der schiefen Ebene. Dazwischen kommen Fragen aus einer festen, begrenzten Sammlung (Strom, Wärme, Auftrieb, Hydraulik, Schwerpunkt, Kurvenfahrt); diese wiederholen sich mit der Zeit. Reibung und Eigengewicht von Rollen und Balken werden vernachlässigt.',
+      'Zu jeder Grafik gibt es eine Frage: Drehrichtung und Drehzahl von Zahnrädern und Riemenscheiben, Gleichgewicht am Hebel, Kraft und Seilweg am Flaschenzug, Kraft an der schiefen Ebene. Dazwischen kommen Fragen aus einer festen, begrenzten Sammlung (Strom, Wärme, Auftrieb, Hydraulik, Schwerpunkt, Kurvenfahrt); diese wiederholen sich mit der Zeit. Reibung und Eigengewicht von Rollen und Balken werden vernachlässigt. Typischer Fehler: aus dem Bauch antworten. Strategie: bei Zahnrädern die Drehrichtung Rad für Rad mitzählen, bei Hebel und Flaschenzug kurz die Formel ansetzen.',
     exampleLevels: [2, 6],
     itemsLernen: 8,
     itemsTest: 12,
@@ -215,7 +232,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 3,
     generator: rotationGenerator as Generator,
     instructions:
-      'Links und rechts siehst du eine Figur aus Würfeln. Die rechte ist gedreht. Ist sie dieselbe Figur (Taste F) oder ihr Spiegelbild (Taste J)? Die Taste antwortet sofort. Es zählt Tempo: Die Zeit ist knapp (7 bis 4 Sekunden). Ein Block hat 50 Aufgaben, die Auswertung zeigt die Zeit je Drehwinkel.',
+      'Links und rechts siehst du eine Figur aus Würfeln. Die rechte ist gedreht. Ist sie dieselbe Figur (Taste F) oder ihr Spiegelbild (Taste J)? Die Taste antwortet sofort. Es zählt Tempo: Die Zeit ist knapp (7 bis 4 Sekunden). Ein Block hat 50 Aufgaben, die Auswertung zeigt die Zeit je Drehwinkel. Typischer Fehler: zu lange grübeln, dann läuft die Zeit ab. Strategie: einen markanten Teil (kürzester Arm) als Anker nehmen und nur ihn drehen.',
     exampleLevels: [1, 4],
     itemsLernen: 20,
     itemsTest: 50,
@@ -229,7 +246,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 3,
     generator: rotation4Generator as Generator,
     instructions:
-      'Links oben steht die Zielfigur. Genau zwei der vier Optionen zeigen dieselbe Figur, nur gedreht. Die beiden anderen sind gespiegelt oder baulich anders (ein Würfel sitzt woanders). Wähle mit 1 bis 4 oder A bis D zwei Optionen und bestätige mit Enter. Einen Punkt gibt es nur, wenn beide richtig sind.',
+      'Links oben steht die Zielfigur. Genau zwei der vier Optionen zeigen dieselbe Figur, nur gedreht. Die beiden anderen sind gespiegelt oder baulich anders (ein Würfel sitzt woanders). Wähle mit 1 bis 4 oder A bis D zwei Optionen und bestätige mit Enter. Einen Punkt gibt es nur, wenn beide richtig sind. Typischer Fehler: gespiegelte Figuren für gedreht halten. Strategie: an einem Ende anfangen und die Knicke der Reihe nach vergleichen.',
     exampleLevels: [1, 5],
     itemsLernen: 8,
     itemsTest: 10,
@@ -243,7 +260,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 3,
     generator: wuerfelGenerator as Generator,
     instructions:
-      'Der Würfel trägt sechs verschiedene Symbole. Welche Ansicht zeigt denselben Würfel in anderer Lage? Achte auf die Reihenfolge der Flächen um eine Ecke und auf die Ausrichtung der Symbole. Ab Stufe 3 gibt es auch Faltvorlagen, ab Stufe 5 die Antwort „keine passt“ (E). Auswahl mit A bis E oder 1 bis 5, Enter bestätigt.',
+      'Der Würfel trägt sechs verschiedene Symbole. Welche Ansicht zeigt denselben Würfel in anderer Lage? Achte auf die Reihenfolge der Flächen um eine Ecke und auf die Ausrichtung der Symbole. Ab Stufe 3 gibt es auch Faltvorlagen, ab Stufe 5 die Antwort „keine passt“ (E). Auswahl mit A bis E oder 1 bis 5, Enter bestätigt. Typischer Fehler: nur auf die Symbole achten, nicht auf ihre Ausrichtung. Strategie: eine Ecke mit drei Flächen wählen und die Reihenfolge im Uhrzeigersinn vergleichen.',
     exampleLevels: [1, 4],
     itemsLernen: 8,
     itemsTest: 10,
@@ -257,7 +274,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 3,
     generator: wuerfelZaehlenGenerator as Generator,
     instructions:
-      'Die Würfel stehen in Säulen auf einem Bodenraster, keiner schwebt. Zähle alle Würfel, auch die verdeckten unter sichtbaren. Ab Stufe 7 lautet die Frage manchmal: Wie viele Würfel berühren genau zwei andere mit einer ganzen Fläche? Zahl eintippen, Enter bestätigt.',
+      'Die Würfel stehen in Säulen auf einem Bodenraster, keiner schwebt. Zähle alle Würfel, auch die verdeckten unter sichtbaren. Ab Stufe 7 lautet die Frage manchmal: Wie viele Würfel berühren genau zwei andere mit einer ganzen Fläche? Zahl eintippen, Enter bestätigt. Typischer Fehler: verdeckte Würfel unter sichtbaren vergessen. Strategie: Säule für Säule zählen, Reihe für Reihe von hinten nach vorn.',
     exampleLevels: [1, 5],
     itemsLernen: 10,
     itemsTest: 12,
@@ -272,7 +289,7 @@ export const MODULES: ModuleDef[] = [
     generator: zahlenspanneGenerator as Generator,
     stair: 'span',
     instructions:
-      'Ziffern erscheinen nacheinander im Sekundentakt. Danach tippst du sie ein: vorwärts in der gezeigten Reihenfolge oder rückwärts, je nach Ansage. Die Länge passt sich an: eine Ziffer mehr nach einer richtigen Antwort, eine weniger nach zwei Fehlern in Folge.',
+      'Ziffern erscheinen nacheinander im Sekundentakt. Danach tippst du sie ein: vorwärts in der gezeigten Reihenfolge oder rückwärts, je nach Ansage. Die Länge passt sich an: eine Ziffer mehr nach einer richtigen Antwort, eine weniger nach zwei Fehlern in Folge. Typischer Fehler: jede Ziffer einzeln merken. Strategie: in Zweier- oder Dreiergruppen bündeln (4-7-2 / 9-1-5), rückwärts die Gruppen umdrehen.',
     itemsLernen: 12,
     itemsTest: 14,
     timeText: '1 Ziffer pro Sekunde',
@@ -286,10 +303,24 @@ export const MODULES: ModuleDef[] = [
     generator: blockspanneGenerator as Generator,
     stair: 'span',
     instructions:
-      'Neun Felder sind unregelmäßig verteilt. Sie leuchten nacheinander auf. Danach klickst du sie in derselben Reihenfolge an oder rückwärts, je nach Ansage. Tasten 1 bis 9 gehen auch, die Rücktaste nimmt den letzten Klick zurück.',
+      'Neun Felder sind unregelmäßig verteilt. Sie leuchten nacheinander auf. Danach klickst du sie in derselben Reihenfolge an oder rückwärts, je nach Ansage. Tasten 1 bis 9 gehen auch, die Rücktaste nimmt den letzten Klick zurück. Typischer Fehler: nur die Positionen, nicht die Bewegung merken. Strategie: die Folge als Weg oder Form sehen (zum Beispiel „Zickzack nach rechts unten“).',
     itemsLernen: 10,
     itemsTest: 12,
     timeText: 'je Feld knapp 1 s',
+  },
+  {
+    id: 'visgedaechtnis',
+    areaId: 'gedaechtnis',
+    name: 'Visuelles Gedächtnis',
+    description: 'Symbole und ihre Positionen merken, danach abrufen.',
+    milestone: 8,
+    generator: visGedaechtnisGenerator as Generator,
+    stair: 'span',
+    instructions:
+      'Symbole liegen in einem Raster. Präg dir ein, welches wo liegt (6 bis 12 Sekunden). Danach wird jedes Symbol einzeln abgefragt: Tippe das Feld an, auf dem es lag. Ab Stufe 5 ist manchmal ein Symbol dabei, das gar nicht gezeigt wurde: dann „war nicht dabei“. Typischer Fehler: alles auf einmal einprägen wollen. Strategie: in Gruppen merken (Reihe für Reihe oder Ecken zuerst) und jedes Symbol mit seinem Ort verknüpfen. Mehr Symbole nach richtig, weniger nach zwei Fehlern in Folge.',
+    itemsLernen: 8,
+    itemsTest: 10,
+    timeText: '6 bis 12 s Einprägen',
   },
   {
     id: 'nback',
@@ -299,7 +330,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 4,
     generator: nbackGenerator as Generator,
     instructions:
-      'Ein Feld im 3 × 3 Raster leuchtet alle 2,5 Sekunden auf. Drücke J, wenn die Position dieselbe ist wie n Reize vorher (Stufe 1 bis 3: 1-back, 4 bis 6: 2-back, ab 7: 3-back). Etwa 30 % der Reize sind Treffer. Im Lernmodus blinkt das Raster grün oder rot.',
+      'Ein Feld im 3 × 3 Raster leuchtet alle 2,5 Sekunden auf. Drücke J, wenn die Position dieselbe ist wie n Reize vorher (Stufe 1 bis 3: 1-back, 4 bis 6: 2-back, ab 7: 3-back). Etwa 30 % der Reize sind Treffer. Im Lernmodus blinkt das Raster grün oder rot. Typischer Fehler: bei einem Fehler aus dem Takt kommen. Strategie: die letzten n Positionen leise mitsprechen und nach einem Fehler sofort wieder einsteigen.',
     itemsLernen: 2,
     itemsTest: 3,
     timeText: '2,5 s pro Reiz',
@@ -312,7 +343,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 4,
     generator: faktenGenerator as Generator,
     instructions:
-      'Du bekommst eine erfundene Lagemeldung mit 11 bis 20 Fakten (Namen, Dienstgrade, Uhrzeiten, Planquadrate, Kennzeichen, Funkrufnamen, Zahlen) und 90 Sekunden zum Einprägen. Danach rechnest du 1 bis 3 Minuten zur Ablenkung, dann folgen 10 Fragen mit je 4 Antworten. Ab Stufe 6 kommen ähnlich klingende Namen vor.',
+      'Du bekommst eine erfundene Lagemeldung mit 11 bis 20 Fakten (Namen, Dienstgrade, Uhrzeiten, Planquadrate, Kennzeichen, Funkrufnamen, Zahlen) und 90 Sekunden zum Einprägen. Danach rechnest du 1 bis 3 Minuten zur Ablenkung, dann folgen 10 Fragen mit je 4 Antworten. Ab Stufe 6 kommen ähnlich klingende Namen vor. Typischer Fehler: beim Einprägen nur lesen. Strategie: Fakten bündeln (wer, wann, wo) und laut im Kopf wiederholen; bei ähnlich klingenden Namen auf den Unterschied achten.',
     itemsLernen: 1,
     itemsTest: 1,
     timeText: '4 bis 6 min je Durchgang',
@@ -325,7 +356,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 4,
     generator: wegeGenerator as Generator,
     instructions:
-      'Auf einem Stadtplan mit 8 × 8 Kreuzungen wird eine Route Stück für Stück gezeigt (30 bis 60 Sekunden). Danach verschwindet sie. Bis Stufe 5 klickst du den Endpunkt an, ab Stufe 6 alle Abbiegepunkte in der richtigen Reihenfolge. Pfeiltasten und Leertaste gehen auch.',
+      'Auf einem Stadtplan mit 8 × 8 Kreuzungen wird eine Route Stück für Stück gezeigt (30 bis 60 Sekunden). Danach verschwindet sie. Bis Stufe 5 klickst du den Endpunkt an, ab Stufe 6 alle Abbiegepunkte in der richtigen Reihenfolge. Pfeiltasten und Leertaste gehen auch. Typischer Fehler: jede Abbiegung einzeln merken. Strategie: die Route als Folge von Richtungen zusammenfassen („rechts, rechts, links“) oder an Planquadraten festmachen.',
     itemsLernen: 3,
     itemsTest: 4,
     timeText: '30 bis 60 s Route',
@@ -338,7 +369,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 4,
     generator: durchstreichenGenerator as Generator,
     instructions:
-      'Eigener Durchstreichtest: 14 Zeilen mit je 40 Zeichen aus b, d, p, q mit 1 bis 4 Strichen. Markiere jedes Zielzeichen (die Regel steht oben und wechselt je Durchgang). Nach Ablauf der Zeit springt die Zeile automatisch weiter. Gemessen werden bearbeitete Zeichen, Auslassungen, Verwechslungen, Konzentrationsleistung und Schwankung.',
+      'Eigener Durchstreichtest: 14 Zeilen mit je 40 Zeichen aus b, d, p, q mit 1 bis 4 Strichen. Markiere jedes Zielzeichen (die Regel steht oben und wechselt je Durchgang). Nach Ablauf der Zeit springt die Zeile automatisch weiter. Gemessen werden bearbeitete Zeichen, Auslassungen, Verwechslungen, Konzentrationsleistung und Schwankung. Typischer Fehler: zu schnell werden und Zeichen auslassen. Strategie: gleichmäßiges Tempo, jede Zeile vollständig, lieber eine Zeile weniger als viele Auslassungen.',
     itemsLernen: 1,
     itemsTest: 1,
     timeText: '20 bis 12 s je Zeile',
@@ -351,7 +382,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 4,
     generator: symbolZahlGenerator as Generator,
     instructions:
-      'Eine Schlüsseltabelle ordnet 9 Symbolen Ziffern zu (neue Zuordnung je Block). Rechne die Aufgaben wie ◆ + ▲ so schnell wie möglich und bestätige mit Enter. Ein Block dauert 2 Minuten.',
+      'Eine Schlüsseltabelle ordnet 9 Symbolen Ziffern zu (neue Zuordnung je Block). Rechne die Aufgaben wie ◆ + ▲ so schnell wie möglich und bestätige mit Enter. Ein Block dauert 2 Minuten. Typischer Fehler: bei jeder Aufgabe neu in der Tabelle suchen. Strategie: in der ersten Minute die häufigsten Zuordnungen auswendig lernen.',
     itemsLernen: 1,
     itemsTest: 2,
     timeText: '2 min je Block',
@@ -364,7 +395,20 @@ export const MODULES: ModuleDef[] = [
     milestone: 4,
     generator: rechenketteGenerator as Generator,
     instructions:
-      'Zwei benachbarte Zahlen sind markiert. Addiere sie und tippe nur die Einerstelle als Taste (zum Beispiel 7 + 8 = 15 → 5). Danach rückt die Markierung eine Zahl weiter. Die Auswertung zeigt die richtigen Antworten je 30 Sekunden, so wird die Ermüdung sichtbar.',
+      'Zwei benachbarte Zahlen sind markiert. Addiere sie und tippe nur die Einerstelle als Taste (zum Beispiel 7 + 8 = 15 → 5). Danach rückt die Markierung eine Zahl weiter. Die Auswertung zeigt die richtigen Antworten je 30 Sekunden, so wird die Ermüdung sichtbar. Typischer Fehler: nach einem Fehler hängen bleiben. Strategie: abhaken und sofort weiter, der Takt zählt.',
+    itemsLernen: 1,
+    itemsTest: 1,
+    timeText: '3 bis 5 min',
+  },
+  {
+    id: 'doppelaufgabe',
+    areaId: 'konzentration',
+    name: 'Doppelaufgabe (SIMKAP-ähnlich)',
+    description: 'Zeichen vergleichen und gleichzeitig rechnen.',
+    milestone: 8,
+    generator: doppelaufgabeGenerator as Generator,
+    instructions:
+      'Eigene Aufgabe nach dem Prinzip „zwei Aufgaben gleichzeitig“. Phase 1 (1 Minute): Zeichenpaare vergleichen, gleich (J) oder ungleich (F). Phase 2: weiter vergleichen, zusätzlich erscheinen Rechenaufgaben mit vier Antworten (1 bis 4) und Zeitfenster. Typischer Fehler: eine der beiden Aufgaben abstürzen lassen, um die andere zu retten. Strategie: Rechenaufgabe sofort annehmen, kurz lösen, sofort zurück in den Vergleichstakt. Auf dem Handy per Fingertipp.',
     itemsLernen: 1,
     itemsTest: 1,
     timeText: '3 bis 5 min',
@@ -377,7 +421,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 5,
     generator: wahlreaktionGenerator as Generator,
     instructions:
-      'Eines von vier Feldern leuchtet auf: sofort die passende Taste D, F, J oder K. In der Go/No-Go-Variante gibt es ein Feld: nur reagieren (Leertaste), wenn es gelb ist und gleichzeitig ein Ton kommt. 60 Durchgänge, das Antwortfenster wird mit der Stufe kürzer.',
+      'Eines von vier Feldern leuchtet auf: sofort die passende Taste D, F, J oder K. In der Go/No-Go-Variante gibt es ein Feld: nur reagieren (Leertaste), wenn es gelb ist und gleichzeitig ein Ton kommt. 60 Durchgänge, das Antwortfenster wird mit der Stufe kürzer. Typischer Fehler: zu früh drücken. Das zählt als Fehler, nicht als schnelle Reaktion. Strategie: locker bereithalten, erst beim Reiz reagieren.',
     itemsLernen: 1,
     itemsTest: 1,
     timeText: '1,5 bis 0,8 s je Reiz',
@@ -402,7 +446,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 5,
     generator: determinationGenerator as Generator,
     instructions:
-      'Farbige Kreise (rot, gelb, grün, blau, weiß) und Töne (hoch, tief) erscheinen nacheinander. Jede Reizart hat eine Taste (Standard: A, S, D, F, Leertaste, J, K; änderbar in den Einstellungen). Adaptiv: Nach jeder richtigen Antwort kommen die Reize 5 % schneller, nach einem Fehler 10 % langsamer, Start bei 1,2 s. Aktion: fester Takt. Reaktion: der nächste Reiz kommt erst nach der Antwort. Die Legende blendest du mit L ein und aus. Bei ausgeschaltetem Ton erscheinen die Tonreize als Symbol.',
+      'Farbige Kreise (rot, gelb, grün, blau, weiß) und Töne (hoch, tief) erscheinen nacheinander. Jede Reizart hat eine Taste (Standard: A, S, D, F, Leertaste, J, K; änderbar in den Einstellungen). Adaptiv: Nach jeder richtigen Antwort kommen die Reize 5 % schneller, nach einem Fehler 10 % langsamer, Start bei 1,2 s. Aktion: fester Takt. Reaktion: der nächste Reiz kommt erst nach der Antwort. Die Legende blendest du mit L ein und aus. Bei ausgeschaltetem Ton erscheinen die Tonreize als Symbol. Typischer Fehler: auf Tempo gehen statt auf Zuordnung. Falsch und schnell zählt nicht. Strategie: die Zuordnung vorher sicher lernen; wird es zu schnell, einzelne Reize bewusst auslassen statt falsch zu drücken.',
     itemsLernen: 1,
     itemsTest: 1,
     timeText: '4, 6 oder 10 min',
@@ -437,7 +481,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 5,
     generator: stroopGenerator as Generator,
     instructions:
-      'Farbwörter erscheinen in einer Schriftfarbe. Drücke die Taste für die SCHRIFTFARBE: rot D, grün F, blau J, gelb K. Die Hälfte der Wörter passt nicht zur Farbe. Kennwert ist, wie viel langsamer du bei unpassenden Wörtern bist.',
+      'Farbwörter erscheinen in einer Schriftfarbe. Drücke die Taste für die SCHRIFTFARBE: rot D, grün F, blau J, gelb K. Die Hälfte der Wörter passt nicht zur Farbe. Kennwert ist, wie viel langsamer du bei unpassenden Wörtern bist. Typischer Fehler: das Wort lesen statt die Farbe sehen. Strategie: den Blick leicht unscharf auf die Buchstabenmitte richten.',
     itemsLernen: 1,
     itemsTest: 1,
     timeText: '2,5 bis 1,2 s je Wort',
@@ -450,7 +494,7 @@ export const MODULES: ModuleDef[] = [
     milestone: 5,
     generator: vigilanzGenerator as Generator,
     instructions:
-      'Vollbild, schwarzer Hintergrund: Ein heller Punkt springt im Takt eine Position im Uhrzeigersinn weiter. Selten springt er zwei Positionen auf einmal. Dann sofort die Leertaste drücken. Es gibt keine Uhr und keine Rückmeldung (außer in der Stufe „Einstieg“). Ausgewertet wird pro Drittel, damit sichtbar wird, wann die Aufmerksamkeit nachlässt.',
+      'Vollbild, schwarzer Hintergrund: Ein heller Punkt springt im Takt eine Position im Uhrzeigersinn weiter. Selten springt er zwei Positionen auf einmal. Dann sofort die Leertaste drücken. Es gibt keine Uhr und keine Rückmeldung (außer in der Stufe „Einstieg“). Ausgewertet wird pro Drittel, damit sichtbar wird, wann die Aufmerksamkeit nachlässt. Typischer Fehler: nach zwei bis drei Minuten nachlassen. Gemessen wird gerade, was danach kommt. Strategie: ruhig atmen, Blick auf den Punkt, keine Vorwegnahme.',
     itemsLernen: 1,
     itemsTest: 1,
     timeText: '5 bis 45 min',
@@ -534,6 +578,13 @@ export const TAG_NAMES: Record<string, string> = {
   'rs.gross': 'Groß- und Kleinschreibung',
   'rs.getrennt': 'Getrennt- und Zusammenschreibung',
   'te.zahnrad': 'Zahnräder',
+  'da.vergleich': 'Doppelaufgabe: Vergleichen',
+  'vm.position': 'Visuelles Gedächtnis: Positionen',
+  'an.kurz': 'Anagramme: kurze Wörter',
+  'an.mittel': 'Anagramme: mittlere Wörter',
+  'an.lang': 'Anagramme: lange Wörter',
+  'vm.ablenker': 'Visuelles Gedächtnis: nicht gezeigtes Symbol',
+  'da.rechnen': 'Doppelaufgabe: Rechnen',
   'te.riemen': 'Riemenantrieb',
   'te.hebel': 'Hebel',
   'te.flaschenzug': 'Flaschenzug',

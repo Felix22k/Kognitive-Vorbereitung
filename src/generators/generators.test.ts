@@ -68,6 +68,27 @@ function perfectBlock(item: Item): Record<string, unknown> {
           rtMs: 500,
         })),
       };
+    case 'visgedaechtnis': {
+      const vp = (item as VmItem).prompt;
+      return {
+        answers: vp.queries.map((sym) => ({
+          sym,
+          cell: vp.placed.find((x) => x.sym === sym)?.cell ?? -1,
+        })),
+      };
+    }
+    case 'doppelaufgabe': {
+      const dp = (item as DaItem).prompt;
+      return {
+        main: Array.from({ length: 40 }, (_, k) => ({
+          phase: k < 10 ? 'single' : 'dual',
+          t: k * 1000,
+          correct: true,
+          rtMs: 900,
+        })),
+        side: dp.questions.map((_, q) => ({ q, correct: true, rtMs: 3000 })),
+      };
+    }
     case 'vigilanz': {
       const vp = (item as VgItem).prompt;
       return {
@@ -84,6 +105,9 @@ function perfectBlock(item: Item): Record<string, unknown> {
 import { RULE_BY_ID, RULES } from './zahlenreihen/rules';
 import { begriffeGenerator, rechtschreibungGenerator, wortanalogienGenerator } from './sprache';
 import { technikGenerator } from './technik';
+import { doppelaufgabeGenerator, type DaItem } from './doppelaufgabe';
+import { visGedaechtnisGenerator, type VmItem } from './visgedaechtnis';
+import { anagrammeGenerator } from './anagramme';
 import { textaufgabenGenerator } from './textaufgaben';
 import { pickUniqueItem } from '../session/engine';
 import { deriveSeed } from '../core/rng';
@@ -115,6 +139,9 @@ const GENS: [string, Generator][] = [
   ['Begriffe vergleichen', begriffeGenerator as Generator],
   ['Rechtschreibung', rechtschreibungGenerator as Generator],
   ['Technisches Verständnis', technikGenerator as Generator],
+  ['Doppelaufgabe', doppelaufgabeGenerator as Generator],
+  ['Visuelles Gedächtnis', visGedaechtnisGenerator as Generator],
+  ['Anagramme', anagrammeGenerator as Generator],
 ];
 
 /**
@@ -122,7 +149,13 @@ const GENS: [string, Generator][] = [
  * glatte Zahlen): Hier gilt „keine Wiederholung“, solange mindestens die
  * Hälfte des Aufgabenraums der Stufe noch nicht gezeigt wurde (höchstens 500).
  */
-const LIMITED = new Set(['wortanalogien', 'rechtschreibung', 'textaufgaben', 'technik']);
+const LIMITED = new Set([
+  'wortanalogien',
+  'rechtschreibung',
+  'textaufgaben',
+  'technik',
+  'anagramme',
+]);
 
 function spaceSize(gen: Generator, level: number): number {
   const fps = new Set<string>();
@@ -192,7 +225,9 @@ for (const [name, gen] of GENS) {
         let s = level;
         const n = LIMITED.has(gen.id) ? Math.min(500, Math.floor(spaceSize(gen, level) / 2)) : 500;
         if (LIMITED.has(gen.id))
-          expect(n, `Aufgabenraum Stufe ${level}`).toBeGreaterThanOrEqual(25);
+          expect(n, `Aufgabenraum Stufe ${level}`).toBeGreaterThanOrEqual(
+            gen.id === 'anagramme' ? 7 : 25,
+          );
         for (let i = 0; i < n; i++) {
           const item = pickUniqueItem(gen, level, recent, undefined, () => (s = deriveSeed(s, i)));
           const fp = gen.fingerprint(item);

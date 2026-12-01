@@ -7,7 +7,7 @@ import {
   type RkItem,
   type SzItem,
 } from '../../generators/konzentration';
-import { TimeBar, fmtSec, useCountdown, useKeys, type BlockProps } from './common';
+import { DigitPad, TimeBar, fmtSec, useCountdown, useKeys, type BlockProps } from './common';
 
 /** Buchstabe mit Strichen oben und unten (eigene Darstellung, keine Kopie eines geschützten Tests). */
 export function GlyphSvg({ g, marked, cursor }: { g: Glyph; marked?: boolean; cursor?: boolean }) {
@@ -240,13 +240,16 @@ export function RechenketteBlock({ item, onDone }: BlockProps<RkItem>) {
       Math.round(performance.now() - start.current),
     );
   const left = useCountdown(p.durationMs, finish);
-  useKeys((e) => {
-    if (!/^[0-9]$/.test(e.key)) return;
-    e.preventDefault();
-    const ok = Number(e.key) === (p.digits[pos] + p.digits[pos + 1]) % 10;
+  const answer = (d: number) => {
+    const ok = d === (p.digits[pos] + p.digits[pos + 1]) % 10;
     results.current.push({ t: Math.round(performance.now() - start.current), correct: ok });
     setFlash(ok ? 'ok' : 'bad');
     setPos((x) => Math.min(x + 1, p.digits.length - 2));
+  };
+  useKeys((e) => {
+    if (!/^[0-9]$/.test(e.key)) return;
+    e.preventDefault();
+    answer(Number(e.key));
   });
   useEffect(() => {
     const t = setTimeout(() => setFlash(null), 150);
@@ -258,7 +261,7 @@ export function RechenketteBlock({ item, onDone }: BlockProps<RkItem>) {
     <div className="block-center">
       <TimeBar left={left} total={p.durationMs} />
       <div className="block-hint">
-        Zwei markierte Zahlen addieren, nur die Einerstelle als Taste eintippen (0 bis 9).
+        Zwei markierte Zahlen addieren, nur die Einerstelle eintippen (Taste oder Ziffernfeld).
       </div>
       <div className={'rk-row' + (flash ? ' flash-' + flash : '')}>
         {view.map((d, k) => (
@@ -272,6 +275,7 @@ export function RechenketteBlock({ item, onDone }: BlockProps<RkItem>) {
           </span>
         ))}
       </div>
+      <DigitPad onDigit={answer} />
       <div className="muted-ink small">
         {results.current.length} bearbeitet · noch {fmtSec(left)}
       </div>

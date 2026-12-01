@@ -33,6 +33,17 @@ export function Simulation() {
       </p>
       <div className="grid cols-2">
         <div className="card sim-card">
+          <h2>Standort-Test</h2>
+          <p className="muted small">
+            Sechs Module in etwa 25 min: Reaktion, Daueraufmerksamkeit, Determination, visuelles
+            Gedächtnis, Doppelaufgabe, Figurenreihen. Ampel je Modul und Vergleich mit deinem
+            Erstversuch. Pausieren und Fortsetzen möglich.
+          </p>
+          <button className="btn primary" onClick={() => navigate('standort')}>
+            Öffnen
+          </button>
+        </div>
+        <div className="card sim-card">
           <h2>Kurzsimulation</h2>
           <p className="muted small">
             {simMinutes(KURZSIM)} min ohne Pause:{' '}
@@ -113,8 +124,21 @@ export function Simulation() {
                       })}
                     </td>
                     <td>{g.type === 'vollsim' ? 'Vollsimulation' : 'Kurzsimulation'}</td>
-                    <td>{g.complete ? 'vollständig' : `abgebrochen (${g.parts} Teile)`}</td>
                     <td>
+                      {g.complete ? 'vollständig' : `unterbrochen (${g.parts} Teile erledigt)`}
+                    </td>
+                    <td>
+                      {!g.complete && (
+                        <button
+                          className="btn small primary"
+                          style={{ marginRight: 10 }}
+                          onClick={() =>
+                            navigate(`sim/${g.type === 'vollsim' ? 'voll' : 'kurz'}/${g.groupId}`)
+                          }
+                        >
+                          Fortsetzen
+                        </button>
+                      )}
                       <button
                         className="linklike"
                         onClick={() => navigate(`sim/bericht/${g.groupId}`)}

@@ -227,3 +227,29 @@ describe('Simulationen', () => {
     expect(di.prompt.durationMs).toBe(3 * 60000);
   });
 });
+
+describe('Simulation fortsetzen', () => {
+  it('setzt beim ersten offenen Teil an, abgebrochene Teile zählen nicht', async () => {
+    const { resumePoint } = await import('../ui/pages/SimRunner');
+    const done = (block: string, moduleId: string, extra: Partial<Session> = {}) =>
+      ses({
+        endedAt: '2026-12-01T10:00:00.000Z',
+        type: 'vollsim',
+        block,
+        groupId: 'g',
+        summary: {
+          [moduleId]: { niveau: 1, trefferquote: 1, medianMs: 1, anzahl: 1, endLevel: 1 },
+        },
+        ...extra,
+      });
+    expect(resumePoint(VOLLSIM, [])).toEqual({ block: 0, part: 0 });
+    expect(resumePoint(VOLLSIM, [done('b1', 'kopfrechnen')])).toEqual({ block: 0, part: 1 });
+    expect(
+      resumePoint(VOLLSIM, [
+        done('b1', 'kopfrechnen'),
+        done('b1', 'textaufgaben'),
+        done('b2', 'zahlenreihen', { aborted: true }),
+      ]),
+    ).toEqual({ block: 1, part: 0 });
+  });
+});

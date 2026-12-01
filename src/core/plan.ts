@@ -59,6 +59,9 @@ export const ESTIMATE: Record<string, { sec: number; min: number; block?: boolea
   determination: { sec: 250, min: 1, block: true },
   stroop: { sec: 90, min: 1, block: true },
   vigilanz: { sec: 330, min: 1, block: true },
+  doppelaufgabe: { sec: 250, min: 1, block: true },
+  visgedaechtnis: { sec: 25, min: 4 },
+  anagramme: { sec: 25, min: 4 },
 };
 
 /* ------------------------------------------------------------------ */

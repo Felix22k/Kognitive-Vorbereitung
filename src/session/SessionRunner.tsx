@@ -392,12 +392,17 @@ export function SessionRunner({ moduleId, mode, onExit, belastet = false, embed 
 
   const submitText = useCallback(() => {
     if (!input.trim()) return;
-    if (!/^[\s\d.,/−–-]+$/.test(input)) {
+    if (item?.answerKind === 'word') {
+      if (!/^[\p{L}\s-]+$/u.test(input)) {
+        setInputError('Bitte nur Buchstaben eingeben.');
+        return;
+      }
+    } else if (!/^[\s\d.,/−–-]+$/.test(input)) {
       setInputError('Bitte nur Zahlen, Komma, Punkt oder / eingeben.');
       return;
     }
     submit({ type: 'text', raw: input });
-  }, [input, submit]);
+  }, [input, submit, item?.answerKind]);
 
   const toggleMulti = useCallback(
     (i: number) => {
@@ -830,7 +835,10 @@ export function SessionRunner({ moduleId, mode, onExit, belastet = false, embed 
                   ref={inputRef}
                   className="answer-input"
                   type="text"
-                  inputMode="decimal"
+                  inputMode={item.answerKind === 'word' ? 'text' : 'decimal'}
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
                   autoComplete="off"
                   aria-label="Antwort"
                   value={input}

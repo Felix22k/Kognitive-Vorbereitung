@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { db, getSettings, saveSettings } from '../../db/db';
 import { phaseFor, weekDone, type DayUnit } from '../../core/plan';
 import { loadDayUnit, partText } from './Tageseinheit';
+import { standortRuns } from '../../core/standort';
 import { useLive, navigate } from '../hooks';
 import { AREAS, MODULES, MODULE_BY_ID, isAvailable, modulesOfArea } from '../../modules/catalog';
 import {
@@ -216,6 +217,11 @@ export function Heute() {
                 ? 'Trotzdem trainieren'
                 : 'Tageseinheit starten'}
           </button>
+          {standortRuns(sessions).every((r) => !r.complete) && (
+            <a className="small" href="#/standort">
+              Noch kein Standort-Test: wo stehst du? (25 min)
+            </a>
+          )}
           {goals.length > 0 && (
             <div className="goals">
               <div className="small muted">

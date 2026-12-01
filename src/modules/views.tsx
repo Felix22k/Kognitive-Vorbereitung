@@ -26,6 +26,22 @@ import type { TcItem } from '../generators/textChoice';
 import type { TeItem } from '../generators/technik';
 import type { TaItem } from '../generators/textaufgaben';
 import { TechSvg } from './TechSvg';
+import type { AnItem } from '../generators/anagramme';
+
+function AnagrammPrompt({ item }: { item: AnItem }) {
+  return (
+    <div className="tc-prompt">
+      <div className="tc-question">Welches Wort ergeben diese Buchstaben?</div>
+      <div className="an-tiles" aria-label="Buchstaben">
+        {item.prompt.letters.map((l, i) => (
+          <span key={i} className="an-tile">
+            {l}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /** Module mit Textoptionen (gemeinsame Darstellung) */
 export const TEXT_CHOICE_MODULES = new Set([
@@ -225,6 +241,8 @@ export function PromptView({ item }: { item: Item }) {
       return <WuerfelPrompt item={item as WdItem} />;
     case 'wuerfelZaehlen':
       return <ZaehlenPrompt item={item as WzItem} />;
+    case 'anagramme':
+      return <AnagrammPrompt item={item as AnItem} />;
     default:
       if (TEXT_CHOICE_MODULES.has(item.moduleId)) return <TextChoicePrompt item={item as TcItem} />;
       return <div>Unbekanntes Modul</div>;

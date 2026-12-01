@@ -13,6 +13,7 @@ import { SessionRunner } from '../session/SessionRunner';
 import { Tageseinheit } from './pages/Tageseinheit';
 import { SimReport, SimRunner } from './pages/SimRunner';
 import { Belastung } from './pages/Belastung';
+import { Standort, StandortReport } from './pages/Standort';
 import { tagName } from '../modules/catalog';
 import { GearIcon, MoonIcon, SunIcon } from './components/Icons';
 
@@ -57,8 +58,9 @@ export function App() {
 
   if (page === 'tageseinheit') return <Tageseinheit key={route.join('/')} />;
   if (page === 'belastung') return <Belastung key={route.join('/')} />;
+  if (page === 'standort' && route[1] !== 'bericht') return <Standort key={route.join('/')} />;
   if (page === 'sim' && (route[1] === 'kurz' || route[1] === 'voll'))
-    return <SimRunner key={route.join('/')} simId={route[1]} />;
+    return <SimRunner key={route.join('/')} simId={route[1]} resumeId={route[2]} />;
   if (page === 'schwaechen' && route[1] && route[2]) {
     const tag = decodeURIComponent(route[2]);
     const lvl = Number(route[3]);
@@ -124,6 +126,15 @@ export function App() {
         {page === 'heute' && <Heute />}
         {page === 'bibliothek' && <Bibliothek />}
         {page === 'simulation' && <Simulation />}
+        {page === 'standort' && route[1] === 'bericht' && route[2] && (
+          <div className="page" style={{ maxWidth: 820 }}>
+            <button className="linklike" onClick={() => navigate('standort')}>
+              ← zurück
+            </button>
+            <h1 style={{ marginTop: 12 }}>Standort-Test: Ergebnis</h1>
+            <StandortReport groupId={route[2]} />
+          </div>
+        )}
         {page === 'sim' && route[1] === 'bericht' && route[2] && (
           <div className="page">
             <button className="linklike" onClick={() => navigate('fortschritt')}>
@@ -151,6 +162,7 @@ export function App() {
           'einstellungen',
           'debug',
           'sim',
+          'standort',
         ].includes(page) && (
           <div className="page">
             <p>Seite nicht gefunden.</p>

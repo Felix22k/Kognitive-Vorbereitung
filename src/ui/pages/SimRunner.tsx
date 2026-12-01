@@ -15,7 +15,7 @@ export const SIMS: Record<string, SimDef> = { kurz: KURZSIM, voll: VOLLSIM };
 
 type Step =
   | { kind: 'start' }
-  | { kind: 'intro'; block: number }
+  | { kind: 'intro'; block: number; part?: number }
   | { kind: 'run'; block: number; part: number }
   | { kind: 'pause'; block: number; until: number }
   | { kind: 'report' };
@@ -38,15 +38,44 @@ function Countdown({ until, onEnd }: { until: number; onEnd: () => void }) {
   );
 }
 
-export function SimRunner({ simId }: { simId: string }) {
+/** Erster nicht abgeschlossener Teil einer Simulation (zum Fortsetzen). */
+export function resumePoint(
+  def: SimDef,
+  sessions: Session[],
+): { block: number; part: number } | null {
+  for (let b = 0; b < def.blocks.length; b++)
+    for (let pi = 0; pi < def.blocks[b].parts.length; pi++) {
+      const part = def.blocks[b].parts[pi];
+      const done = sessions.some(
+        (s) =>
+          s.block === def.blocks[b].id && !!s.endedAt && !s.aborted && !!s.summary[part.moduleId],
+      );
+      if (!done) return { block: b, part: pi };
+    }
+  return null;
+}
+
+export function SimRunner({ simId, resumeId }: { simId: string; resumeId?: string }) {
   const def = SIMS[simId];
   const [step, setStep] = useState<Step>({ kind: 'start' });
   const [settings, setSettings] = useState<Settings | null>(null);
-  const groupId = useRef(uid('g-'));
+  const groupId = useRef(resumeId ?? uid('g-'));
 
   useEffect(() => {
     void getSettings().then(setSettings);
   }, []);
+
+  // Fortsetzen: beim nächsten offenen Teil weitermachen
+  useEffect(() => {
+    if (!resumeId || !def) return;
+    void db.sessions
+      .filter((s) => s.groupId === resumeId)
+      .toArray()
+      .then((list) => {
+        const at = resumePoint(def, list);
+        setStep(at ? { kind: 'intro', block: at.block, part: at.part } : { kind: 'report' });
+      });
+  }, [resumeId, def]);
 
   if (!def) return <div className="page">Unbekannte Simulation.</div>;
   if (!settings) return <div className="page muted">Lädt …</div>;
@@ -143,7 +172,9 @@ export function SimRunner({ simId }: { simId: string }) {
             ))}
           </ul>
           <p className="small muted" style={{ margin: 0 }}>
-            Testmodus: Zeitlimit je Aufgabe, keine Rückmeldung, kein Zurück.
+            Testmodus: Zeitlimit je Aufgabe, keine Rückmeldung, kein Zurück. Pausieren geht zwischen
+            den Blöcken: Erledigte Teile bleiben gespeichert, unter Simulation steht dann
+            „Fortsetzen“.
           </p>
         </div>
         <div className="row section">
@@ -152,7 +183,7 @@ export function SimRunner({ simId }: { simId: string }) {
             autoFocus
             onClick={() => {
               unlockAudio();
-              setStep({ kind: 'run', block: step.block, part: 0 });
+              setStep({ kind: 'run', block: step.block, part: step.part ?? 0 });
             }}
           >
             Block starten <kbd className="on-accent">Enter</kbd>

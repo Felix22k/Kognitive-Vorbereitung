@@ -1939,3 +1939,285 @@ button.icon-btn {
     gap: 4px;
   }
 }
+
+/* Touch-Bedienung in Block-Aufgaben */
+.touch-pad {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.touch-key {
+  width: 64px;
+  height: 56px;
+  border-radius: 12px;
+  border: 2px solid #c9ced5;
+  background: #f6f7f8;
+  color: #111;
+  font-size: 0.85rem;
+  font-weight: 600;
+  touch-action: manipulation;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.touch-key:active {
+  transform: scale(0.96);
+}
+.digit-pad {
+  display: grid;
+  grid-template-columns: repeat(5, 56px);
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.touch-key.digit {
+  width: 56px;
+  height: 52px;
+  font-size: 1.3rem;
+}
+.wahl-field {
+  touch-action: manipulation;
+  cursor: pointer;
+  font: inherit;
+  border: 0;
+}
+.vig-overlay {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Am Rechner mit Maus: Tastatur wie im echten Test, Tippflächen ausblenden */
+@media (hover: hover) and (pointer: fine) {
+  .digit-pad,
+  .touch-pad {
+    display: none;
+  }
+}
+
+/* Doppelaufgabe */
+.da-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  width: 100%;
+  max-width: 760px;
+  align-items: start;
+  border-radius: 12px;
+  padding: 8px;
+}
+.da-main,
+.da-side {
+  border: 2px solid #d6dadf;
+  border-radius: 12px;
+  padding: 16px;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #111;
+}
+.da-side.on {
+  border-color: var(--accent-on-paper);
+}
+.da-pair {
+  font-family: var(--mono);
+  font-size: 2rem;
+  letter-spacing: 0.12em;
+  display: flex;
+  gap: 14px;
+}
+.da-sep {
+  color: #aaa;
+}
+.da-buttons,
+.da-opts {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.touch-key.da-btn {
+  width: 120px;
+  font-size: 0.95rem;
+}
+.touch-key.da-opt {
+  width: 92px;
+  font-size: 1.05rem;
+}
+.da-q {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.block-timebar.small {
+  width: 100%;
+  height: 4px;
+}
+/* Diese Tasten bleiben auch am Rechner sichtbar: Beschriftung zeigt die Taste */
+@media (hover: hover) and (pointer: fine) {
+  .da-grid .touch-key {
+    display: inline-block;
+  }
+}
+@media (max-width: 640px) {
+  .da-grid {
+    grid-template-columns: 1fr;
+  }
+  .da-pair {
+    font-size: 1.6rem;
+  }
+}
+
+/* Visuelles Gedächtnis */
+.vm-grid {
+  display: grid;
+  gap: 4px;
+  justify-content: center;
+}
+.vm-cell {
+  border: 1.5px solid #c9ced5;
+  border-radius: 6px;
+  background: #f6f7f8;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.vm-cell:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.vm-cell.ok {
+  background: #bbf7d0;
+  border-color: #16a34a;
+}
+.vm-cell.bad {
+  background: #fecaca;
+  border-color: #dc2626;
+}
+.vm-ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #111;
+}
+
+/* Standort-Test */
+.ampel {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--line);
+}
+.ampel.gruen {
+  background: #22c55e;
+}
+.ampel.gelb {
+  background: #eab308;
+}
+.ampel.rot {
+  background: #ef4444;
+}
+.ampel-text.gruen {
+  color: #22c55e;
+}
+.ampel-text.gelb {
+  color: #eab308;
+}
+.ampel-text.rot {
+  color: #ef4444;
+}
+.standort-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.standort-row {
+  padding: 14px 16px;
+}
+.standort-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.standort-val {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.standort-sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.standort-cmp {
+  display: flex;
+  gap: 16px;
+  margin-top: 6px;
+}
+.standort-cmp .up {
+  color: var(--ok);
+}
+.standort-cmp .down {
+  color: var(--bad);
+}
+.standort-progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.standort-progress span {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.standort-progress span.done {
+  background: var(--accent);
+}
+.standort-progress span.cur {
+  background: var(--accent);
+  opacity: 0.5;
+}
+@media (max-width: 640px) {
+  .wahl-row {
+    gap: 8px;
+  }
+  .wahl-field {
+    width: min(110px, 20vw);
+    height: min(110px, 20vw);
+  }
+}
+.standort-val {
+  white-space: nowrap;
+}
+
+/* Anagramme */
+.an-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.an-tile {
+  width: 42px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #c9ced5;
+  border-radius: 8px;
+  background: #f6f7f8;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: #111;
+}

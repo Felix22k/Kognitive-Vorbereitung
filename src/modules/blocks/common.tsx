@@ -65,3 +65,23 @@ export function median(xs: number[]): number | null {
   const m = Math.floor(s.length / 2);
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
+
+/** Ziffernfeld für Touch-Bedienung (0 bis 9), löst sofort beim Antippen aus. */
+export function DigitPad({ onDigit }: { onDigit: (d: number) => void }) {
+  return (
+    <div className="digit-pad" aria-label="Ziffern">
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => (
+        <button
+          key={d}
+          className="touch-key digit"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            onDigit(d);
+          }}
+        >
+          {d}
+        </button>
+      ))}
+    </div>
+  );
+}

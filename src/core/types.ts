@@ -11,7 +11,7 @@ export type AreaId =
   | 'wachsamkeit';
 
 /** Wie eine Aufgabe beantwortet wird. */
-export type AnswerKind = 'number' | 'choice' | 'block';
+export type AnswerKind = 'number' | 'word' | 'choice' | 'block';
 
 export interface Item<P = unknown, C = unknown> {
   id: string;
@@ -55,7 +55,7 @@ export interface Attempt {
   muedigkeit?: number;
 }
 
-export type SessionType = 'tag' | 'modul' | 'kurzsim' | 'vollsim' | 'vigilanz';
+export type SessionType = 'tag' | 'modul' | 'kurzsim' | 'vollsim' | 'vigilanz' | 'standort';
 
 export interface ModuleSummary {
   niveau: number; // 0 bis 100
