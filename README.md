@@ -23,6 +23,7 @@ Alles läuft lokal im Browser. Kein Backend, keine Anmeldung, kein Tracking.
 | Fortschritt, Fehlerprotokoll, gemeldete Aufgaben, Debug-Seite, Offline-Nutzung (PWA)                  | fertig                       |
 | Standort-Test (6 Module, Ampel, Vergleich mit Erstversuch, Fortsetzen)                                | fertig                       |
 | Doppelaufgabe (SIMKAP-ähnlich), visuelles Gedächtnis, Anagramme, Touch-Bedienung                      | fertig                       |
+| Tägliche Testbatterie (12 min), ausgeruht und unter Belastung nach Intervallen, mit Verlauf           | fertig                       |
 | Gestaltung von Heute und Dashboard                                                                    | offen (gemeinsam am Schluss) |
 
 ## Start
@@ -267,6 +268,14 @@ Wo der Bau-Prompt nichts festlegt, gilt:
 - Sechs Module mit festen Einstellungen, damit Durchläufe vergleichbar bleiben: Reaktion (Wahlreaktion, 4 Felder, Stufe 5), Daueraufmerksamkeit (Vigilanz 5 min, Takt 600 ms, 2 % Signale), Determination (4 min adaptiv), visuelles Gedächtnis (6 Durchgänge ab Stufe 4), Doppelaufgabe (Stufe 4), Figurenreihen (10 Aufgaben ab Stufe 5). Etwa 25 Minuten.
 - Ampel je Modul nach eigenen Richtwerten (zum Beispiel Reaktion grün bis 450 ms bei höchstens 10 % Fehlern). Das sind keine Werte einer Einheit und kein Vergleich mit anderen Bewerbern, weil es dafür keine echten Vergleichsdaten gibt. Der Bericht vergleicht stattdessen mit dem eigenen Erstversuch und dem letzten Durchlauf.
 - Jedes Modul ist eine eigene Sitzung; der Test lässt sich zwischen den Modulen unterbrechen und später fortsetzen. Kennwerte werden beim Anzeigen aus den gespeicherten Antworten gerechnet (Block-Aufgaben werden dafür aus Seed und Stufe neu erzeugt).
+
+**Testbatterie (täglich und unter Belastung)**
+
+- Etwa 12 Minuten Testmodus: Reaktion (60 Reize), Kopfrechnen (2 min), visuelles Gedächtnis (3 Durchgänge), Determination (2 min), ein Logik-Teil (2,5 min, wechselt täglich zwischen Zahlenreihen, Matrizen und Figurenreihen) und die Doppelaufgabe in Kurzform (30 s plus 90 s).
+- Ausgeruht und belastet läuft exakt dieselbe Batterie, sonst wäre der Vergleich nicht sauber. Der belastete Bericht vergleicht jeden Teil mit dem Median der letzten bis zu fünf ausgeruhten Batterien.
+- Belastung: Tabata (8 × 20/10 s), HIIT (6 × 40/20 s), lange Intervalle (4 × 90/30 s), eigenes Training oder „im Wechsel“ (vor jedem Teil 45 s Übung, damit der Puls die ganze Batterie über oben bleibt). Ton bei jedem Wechsel, der Bildschirm bleibt an (Screen Wake Lock, wo der Browser es kann).
+- Kennwerte: Bei adaptiven Aufgaben-Modulen zählt das Niveau (mittlere Stufe der zweiten Hälfte × 10), nicht die Trefferquote, weil die Treppe die Trefferquote absichtlich um 50 % hält. Deshalb misst auch der Standort-Test die Figurenreihen jetzt als Niveau.
+- Auf dem Handy liegt die Hauptnavigation als Leiste unten.
 
 **Doppelaufgabe (SIMKAP-ähnlich)**
 

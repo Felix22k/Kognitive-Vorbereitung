@@ -55,7 +55,14 @@ export interface Attempt {
   muedigkeit?: number;
 }
 
-export type SessionType = 'tag' | 'modul' | 'kurzsim' | 'vollsim' | 'vigilanz' | 'standort';
+export type SessionType =
+  | 'tag'
+  | 'modul'
+  | 'kurzsim'
+  | 'vollsim'
+  | 'vigilanz'
+  | 'standort'
+  | 'batterie';
 
 export interface ModuleSummary {
   niveau: number; // 0 bis 100

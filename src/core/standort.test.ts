@@ -55,16 +55,18 @@ describe('Standort-Test', () => {
     expect(r.detail).toContain('10× zu früh');
   });
 
-  it('Ampel-Grenzen: höher besser bzw. niedriger besser', () => {
-    const fig = (n: number) =>
+  it('Figurenreihen: Niveau statt Trefferquote (adaptive Treppe)', () => {
+    const fig = (levels: number[]) =>
       partResult(
         part('figurenreihen'),
-        Array.from({ length: 10 }, (_, i) => att('figurenreihen', null, i < n)),
+        levels.map((l, i) => att('figurenreihen', null, i % 2 === 0, l)),
         undefined,
-      ).ampel;
-    expect(fig(7)).toBe('gruen');
-    expect(fig(6)).toBe('gelb');
-    expect(fig(4)).toBe('rot');
+      );
+    const hi = fig([5, 6, 7, 6, 7, 6, 7, 6, 7, 6]);
+    expect(hi.value).toBe(64);
+    expect(hi.ampel).toBe('gruen');
+    expect(fig([5, 4, 5, 4, 5, 4, 5, 4, 5, 4]).ampel).toBe('gelb');
+    expect(fig([3, 2, 3, 2, 3, 2, 3, 2, 3, 2]).ampel).toBe('rot');
   });
 
   it('Doppelaufgabe und visuelles Gedächtnis rechnen aus regenerierten Aufgaben', () => {

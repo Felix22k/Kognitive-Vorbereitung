@@ -108,16 +108,27 @@ function makeQuestion(rng: Rng, lvl: number, at: number): DaQuestion {
   return { at, text, options, correctIndex: options.indexOf(String(ans)) };
 }
 
-export function generateDoppel(seed: number, level: number): DaItem {
+export function generateDoppel(
+  seed: number,
+  level: number,
+  opts?: Record<string, unknown>,
+): DaItem {
+  const kurz = opts?.kurz === '1';
   const rng = createRng(seed);
   const lvl = clampLevel(level);
   const len = lvl <= 2 ? 3 : lvl <= 5 ? 4 : 5;
   const sets = SETS.slice(0, lvl <= 3 ? 3 : SETS.length);
-  const singleMs = 60_000;
-  const dualMs = (lvl <= 3 ? 120 : lvl <= 6 ? 180 : 240) * 1000;
+  // Kurzform für die Testbatterie: 30 s nur Vergleichen, 90 s beides
+  const singleMs = kurz ? 30_000 : 60_000;
+  const dualMs = kurz ? 90_000 : (lvl <= 3 ? 120 : lvl <= 6 ? 180 : 240) * 1000;
   const windowMs = Math.round(15000 - (lvl - 1) * 700); // 15 s bis 8,7 s
-  const gap: [number, number] =
-    lvl <= 3 ? [16000, 24000] : lvl <= 6 ? [12000, 20000] : [9000, 16000];
+  const gap: [number, number] = kurz
+    ? [7000, 11000]
+    : lvl <= 3
+      ? [16000, 24000]
+      : lvl <= 6
+        ? [12000, 20000]
+        : [9000, 16000];
   const pairs = Array.from({ length: 400 }, () => makePair(rng, len, sets));
   const questions: DaQuestion[] = [];
   let at = rng.int(5000, 10000);
@@ -131,7 +142,7 @@ export function generateDoppel(seed: number, level: number): DaItem {
     lvl,
     ['da.vergleich', 'da.rechnen'],
     { singleMs, dualMs, windowMs, pairs, questions },
-    `Erst 1 Minute nur Zeichenpaare vergleichen, dann ${dualMs / 60000} Minuten zusätzlich ${questions.length} Rechenaufgaben mit je ${Math.round(windowMs / 1000)} s Zeit. Geschafft, wenn der Vergleich in der Doppelphase zu mindestens 90 % stimmt und mindestens 70 % der Rechenaufgaben richtig sind.`,
+    `Erst ${singleMs / 1000} Sekunden nur Zeichenpaare vergleichen, dann ${(dualMs / 60000).toLocaleString('de-DE')} Minuten zusätzlich ${questions.length} Rechenaufgaben mit je ${Math.round(windowMs / 1000)} s Zeit. Geschafft, wenn der Vergleich in der Doppelphase zu mindestens 90 % stimmt und mindestens 70 % der Rechenaufgaben richtig sind.`,
   );
 }
 
@@ -189,5 +200,5 @@ export const doppelaufgabeGenerator: Generator<DaPrompt, null> = {
   fingerprint: (item) =>
     JSON.stringify(item.prompt.pairs.slice(0, 8)) + item.prompt.questions.map((q) => q.text).join(),
   promptText: (item) =>
-    `Doppelaufgabe (${item.prompt.dualMs / 60000} min, ${item.prompt.questions.length} Rechenaufgaben)`,
+    `Doppelaufgabe (${(item.prompt.dualMs / 60000).toLocaleString('de-DE')} min, ${item.prompt.questions.length} Rechenaufgaben)`,
 };

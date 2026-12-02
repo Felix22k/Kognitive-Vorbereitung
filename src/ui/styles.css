@@ -2221,3 +2221,56 @@ button.icon-btn {
   font-family: var(--mono);
   color: #111;
 }
+
+/* Testbatterie */
+.batt-table td,
+.batt-table th {
+  white-space: nowrap;
+}
+.batt-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.batt-cell .ampel {
+  width: 8px;
+  height: 8px;
+}
+.btn.big-tap {
+  min-width: 160px;
+  min-height: 52px;
+  font-size: 1.1rem;
+}
+
+/* Handy: Hauptnavigation als Leiste unten (Daumenreichweite) */
+@media (max-width: 640px) {
+  .topbar {
+    /* backdrop-filter würde die feste Leiste an die Kopfzeile binden */
+    backdrop-filter: none;
+  }
+  .topbar .brand {
+    display: inline-flex;
+    margin-right: auto;
+  }
+  .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    gap: 0;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .nav a {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 2px;
+    font-size: 0.8rem;
+  }
+  .app main {
+    padding-bottom: 76px;
+  }
+}

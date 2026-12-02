@@ -14,6 +14,7 @@ import { Tageseinheit } from './pages/Tageseinheit';
 import { SimReport, SimRunner } from './pages/SimRunner';
 import { Belastung } from './pages/Belastung';
 import { Standort, StandortReport } from './pages/Standort';
+import { Batterie, BatterieReport } from './pages/Batterie';
 import { tagName } from '../modules/catalog';
 import { GearIcon, MoonIcon, SunIcon } from './components/Icons';
 
@@ -59,6 +60,8 @@ export function App() {
   if (page === 'tageseinheit') return <Tageseinheit key={route.join('/')} />;
   if (page === 'belastung') return <Belastung key={route.join('/')} />;
   if (page === 'standort' && route[1] !== 'bericht') return <Standort key={route.join('/')} />;
+  if (page === 'batterie' && route[1] !== 'bericht')
+    return <Batterie key={route.join('/')} belastet={route[1] === 'belastet'} />;
   if (page === 'sim' && (route[1] === 'kurz' || route[1] === 'voll'))
     return <SimRunner key={route.join('/')} simId={route[1]} resumeId={route[2]} />;
   if (page === 'schwaechen' && route[1] && route[2]) {
@@ -126,6 +129,15 @@ export function App() {
         {page === 'heute' && <Heute />}
         {page === 'bibliothek' && <Bibliothek />}
         {page === 'simulation' && <Simulation />}
+        {page === 'batterie' && route[1] === 'bericht' && route[2] && (
+          <div className="page" style={{ maxWidth: 760 }}>
+            <button className="linklike" onClick={() => navigate('batterie')}>
+              ← zurück
+            </button>
+            <h1 style={{ marginTop: 12 }}>Testbatterie: Ergebnis</h1>
+            <BatterieReport groupId={route[2]} />
+          </div>
+        )}
         {page === 'standort' && route[1] === 'bericht' && route[2] && (
           <div className="page" style={{ maxWidth: 820 }}>
             <button className="linklike" onClick={() => navigate('standort')}>
@@ -163,6 +175,7 @@ export function App() {
           'debug',
           'sim',
           'standort',
+          'batterie',
         ].includes(page) && (
           <div className="page">
             <p>Seite nicht gefunden.</p>

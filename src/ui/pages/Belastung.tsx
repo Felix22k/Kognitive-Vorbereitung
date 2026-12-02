@@ -10,19 +10,19 @@ import { markGroupDone } from '../../session/persist';
 
 type Protokoll = 'extern' | 'app' | 'wechsel';
 
-const EXERCISES = ['Burpees', 'Strecksprünge', 'Bergsteiger', 'Hampelmann', 'Liegestütze'];
+export const EXERCISES = ['Burpees', 'Strecksprünge', 'Bergsteiger', 'Hampelmann', 'Liegestütze'];
 
 /** Intervalle: Belastung und Erholung in Sekunden */
 const APP_INTERVALS = { rounds: 4, work: 40, rest: 20 };
 const WECHSEL = { rounds: 3, work: 60 };
 
-interface Interval {
+export interface Interval {
   label: string;
   sec: number;
   work: boolean;
 }
 
-function IntervalTimer({ plan: initial, onDone }: { plan: Interval[]; onDone: () => void }) {
+export function IntervalTimer({ plan: initial, onDone }: { plan: Interval[]; onDone: () => void }) {
   const [plan] = useState(initial);
   const done = useRef(onDone);
   done.current = onDone;

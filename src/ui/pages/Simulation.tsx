@@ -88,14 +88,23 @@ export function Simulation() {
           </button>
         </div>
         <div className="card sim-card">
-          <h2>Belastungsmodus</h2>
+          <h2>Testbatterie</h2>
           <p className="muted small">
-            Aufgaben direkt nach körperlicher Belastung: geführte Intervalle in der App, eigene
-            Belastung oder im Wechsel. Vergleich ausgeruht gegen belastet im Fortschritt.
+            12 min täglich, sechs feste Teile im Testmodus. Ausgeruht oder direkt nach Intervallen
+            (Tabata, HIIT, lange Intervalle, im Wechsel). Der Vergleich zeigt, wie viel Leistung du
+            unter Belastung verlierst.
           </p>
-          <button className="btn" onClick={() => navigate('belastung')}>
-            Öffnen
-          </button>
+          <div className="row">
+            <button className="btn primary" onClick={() => navigate('batterie')}>
+              Ausgeruht
+            </button>
+            <button className="btn" onClick={() => navigate('batterie/belastet')}>
+              Unter Belastung
+            </button>
+          </div>
+          <a className="small" href="#/belastung" style={{ marginTop: 8 }}>
+            einzelnes Modul unter Belastung
+          </a>
         </div>
       </div>
 

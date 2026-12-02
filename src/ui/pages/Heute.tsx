@@ -3,6 +3,7 @@ import { db, getSettings, saveSettings } from '../../db/db';
 import { phaseFor, weekDone, type DayUnit } from '../../core/plan';
 import { loadDayUnit, partText } from './Tageseinheit';
 import { standortRuns } from '../../core/standort';
+import { batterieHeute, batterieRuns } from '../../core/batterie';
 import { useLive, navigate } from '../hooks';
 import { AREAS, MODULES, MODULE_BY_ID, isAvailable, modulesOfArea } from '../../modules/catalog';
 import {
@@ -81,6 +82,7 @@ export function Heute() {
   >;
   const stats = areaStats(sessions, moduleArea, now);
   const doneKeys = trainedDayKeys(sessions);
+  const batterieDone = batterieHeute(batterieRuns(sessions), now);
   const phase = phaseFor(settings.testDate, now);
   const wDone = weekDone(sessions, now);
   const todayUnitDone = sessions.some(
@@ -217,6 +219,12 @@ export function Heute() {
                 ? 'Trotzdem trainieren'
                 : 'Tageseinheit starten'}
           </button>
+          <button className="btn" onClick={() => navigate('batterie')}>
+            {batterieDone ? 'Testbatterie erledigt ✓' : 'Testbatterie (12 min)'}
+          </button>
+          <a className="small" href="#/batterie/belastet">
+            Batterie unter Belastung
+          </a>
           {standortRuns(sessions).every((r) => !r.complete) && (
             <a className="small" href="#/standort">
               Noch kein Standort-Test: wo stehst du? (25 min)

@@ -10,6 +10,9 @@ import {
   type Ampel,
   type PartResult,
   type StandortRun,
+  type StandortPart,
+  fmtUnit,
+  deltaUnit,
 } from '../../core/standort';
 import { uid } from '../../core/ids';
 import { unlockAudio } from '../../core/audio';
@@ -27,8 +30,7 @@ export function AmpelDot({ a }: { a: Ampel | null }) {
   return <span className={'ampel ' + (a ?? 'leer')} aria-label={a ? AMPEL_TEXT[a] : 'offen'} />;
 }
 
-const fmtVal = (r: PartResult, unit: string) =>
-  r.value === null ? '–' : unit === 'ms' ? `${r.value} ms` : `${r.value} %`;
+const fmtVal = (r: PartResult, unit: StandortPart['unit']) => fmtUnit(r.value, unit);
 
 /** Ergebnisse eines Durchlaufs aus der Datenbank berechnen. */
 async function loadResults(run: StandortRun): Promise<PartResult[]> {
@@ -114,13 +116,13 @@ export function StandortReport({ groupId }: { groupId: string }) {
                   {vsFirst && (
                     <span className={vsFirst.same ? 'muted' : vsFirst.better ? 'up' : 'down'}>
                       seit Erstversuch {vsFirst.d > 0 ? '+' : ''}
-                      {vsFirst.d} {part.unit === 'ms' ? 'ms' : 'Pkt.'}
+                      {vsFirst.d} {deltaUnit(part.unit)}
                     </span>
                   )}
                   {vsPrev && (
                     <span className={vsPrev.same ? 'muted' : vsPrev.better ? 'up' : 'down'}>
                       seit letztem Mal {vsPrev.d > 0 ? '+' : ''}
-                      {vsPrev.d} {part.unit === 'ms' ? 'ms' : 'Pkt.'}
+                      {vsPrev.d} {deltaUnit(part.unit)}
                     </span>
                   )}
                 </div>
@@ -134,8 +136,7 @@ export function StandortReport({ groupId }: { groupId: string }) {
           <strong>So liest du die Ampel.</strong> Die Grenzen sind eigene Richtwerte dieser App
           (Grün ab{' '}
           {STANDORT.map(
-            (p) =>
-              `${p.name} ${p.lowerBetter ? '≤' : '≥'} ${p.green}${p.unit === 'ms' ? ' ms' : ' %'}`,
+            (p) => `${p.name} ${p.lowerBetter ? '≤' : '≥'} ${fmtUnit(p.green, p.unit)}`,
           ).join(', ')}
           ). Es sind keine Werte einer Einheit und kein Vergleich mit anderen Bewerbern; dafür
           fehlen echte Vergleichsdaten.

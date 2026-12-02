@@ -20,6 +20,14 @@ import type { Generator } from './types';
 
 export type Ampel = 'gruen' | 'gelb' | 'rot';
 
+/** Wert mit Einheit für die Anzeige */
+export function fmtUnit(v: number | null, unit: 'ms' | '%' | 'niv'): string {
+  if (v === null) return '–';
+  return unit === 'ms' ? `${v} ms` : unit === 'niv' ? `Niveau ${v}` : `${v} %`;
+}
+/** Einheit für Differenzen */
+export const deltaUnit = (unit: 'ms' | '%' | 'niv') => (unit === 'ms' ? 'ms' : 'Pkt.');
+
 export interface StandortPart {
   moduleId: string;
   name: string;
@@ -27,11 +35,20 @@ export interface StandortPart {
   text: string;
   /** typischer Fehler (Hinweis vor dem Modul) */
   fehler: string;
-  count: number;
+  /** feste Anzahl Aufgaben (Block-Module: 1) */
+  count?: number;
+  /** oder Zeitbudget in Minuten (Aufgaben-Module) */
+  minutes?: number;
   startLevel: number;
   opts?: Record<string, string>;
+  /**
+   * Kennwert bei adaptiven Aufgaben-Modulen: Niveau (mittlere Stufe der
+   * zweiten Hälfte × 10). Die Trefferquote taugt dort nicht, weil die Treppe
+   * sie gezielt um 50 % hält.
+   */
+  metric?: 'niveau';
   /** Kennwert: höher besser, außer `lowerBetter` */
-  unit: 'ms' | '%';
+  unit: 'ms' | '%' | 'niv';
   lowerBetter?: boolean;
   /** Grenzen grün / gelb (eigene Richtwerte) */
   green: number;
@@ -105,13 +122,14 @@ export const STANDORT: StandortPart[] = [
   {
     moduleId: 'figurenreihen',
     name: 'Figurenreihen',
-    text: '10 Aufgaben, adaptiv, mit Zeitlimit.',
+    text: '10 Aufgaben, adaptiv, mit Zeitlimit. Gemessen wird das erreichte Niveau.',
     fehler: 'Die erste plausible Regel nehmen, ohne sie an allen Figuren gegenzuprüfen.',
     count: 10,
     startLevel: 5,
-    unit: '%',
-    green: 70,
-    yellow: 50,
+    unit: 'niv',
+    metric: 'niveau',
+    green: 60,
+    yellow: 40,
   },
 ];
 
@@ -250,13 +268,18 @@ export function partResult(
       };
     }
     default: {
-      const v = pct(attempts.filter((a) => a.correct).length / attempts.length);
-      const lv = attempts.slice(Math.floor(attempts.length / 2)).map((a) => a.level);
+      const ok = attempts.filter((a) => a.correct).length;
+      const half = attempts.slice(Math.floor(attempts.length / 2)).map((a) => a.level);
+      const niveau = Math.round((half.reduce((s, x) => s + x, 0) / half.length) * 10);
+      const v = part.metric === 'niveau' ? niveau : pct(ok / attempts.length);
       return {
         moduleId: part.moduleId,
         value: v,
         ampel: ampelOf(part, v, true),
-        detail: `${attempts.filter((a) => a.correct).length} von ${attempts.length} richtig · Stufe am Ende ${lv[lv.length - 1]}`,
+        detail:
+          part.metric === 'niveau'
+            ? `Niveau ${niveau} (Stufe ${(niveau / 10).toLocaleString('de-DE')}) · ${ok} von ${attempts.length} richtig`
+            : `${ok} von ${attempts.length} richtig · Stufe am Ende ${half[half.length - 1]}`,
         extraOk: true,
       };
     }

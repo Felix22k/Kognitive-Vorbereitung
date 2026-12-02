@@ -31,3 +31,33 @@ export function useRoute(): string[] {
 export function navigate(path: string): void {
   window.location.hash = '#/' + path.replace(/^\//, '');
 }
+
+/** Bildschirm wach halten (Screen Wake Lock), solange `active` gilt. */
+export function useWakeLock(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    type Sentinel = { release(): Promise<void> };
+    const nav = navigator as Navigator & {
+      wakeLock?: { request(type: 'screen'): Promise<Sentinel> };
+    };
+    let lock: Sentinel | null = null;
+    let cancelled = false;
+    const acquire = () =>
+      nav.wakeLock
+        ?.request('screen')
+        .then((l) => {
+          if (cancelled) void l.release();
+          else lock = l;
+        })
+        .catch(() => {});
+    void acquire();
+    // nach dem Zurückkehren in den Tab neu anfordern
+    const onVis = () => document.visibilityState === 'visible' && void acquire();
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVis);
+      void lock?.release().catch(() => {});
+    };
+  }, [active]);
+}
