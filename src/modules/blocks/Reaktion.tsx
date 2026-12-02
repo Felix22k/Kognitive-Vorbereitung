@@ -161,7 +161,8 @@ export function DeterminationBlock({ item, mode, settings, onDone }: BlockProps<
   const p = item.prompt;
   const keys = settings?.dtKeys ?? ['a', 's', 'd', 'f', ' ', 'j', 'k'];
   const sound = settings?.sound !== false;
-  const [started, setStarted] = useState(false);
+  const [phase, setPhase] = useState<'practice' | 'countdown' | 'run'>('practice');
+  const started = phase === 'run';
   const [showLegend, setShowLegend] = useState(mode === 'lernen');
   const [stim, setStim] = useState<number | null>(null);
   const [idx, setIdx] = useState(0);
@@ -280,11 +281,16 @@ export function DeterminationBlock({ item, mode, settings, onDone }: BlockProps<
   return (
     <div className="block-center">
       {started && <TimeBar left={left} total={p.durationMs} />}
-      {!started ? (
+      {phase === 'practice' ? (
+        <DtPractice keys={keys} sound={sound} onDone={() => setPhase('countdown')} />
+      ) : !started ? (
         <>
           {legend}
-          <div className="block-hint">Modus: {p.mode}. Gleich geht es los.</div>
-          <Countdown onEnd={() => setStarted(true)} />
+          <div className="block-hint">
+            Übung geschafft. Jetzt zählt es ({p.mode === 'adaptiv' ? 'Tempo passt sich an' : p.mode}
+            ). Die Legende blendest du mit L ein.
+          </div>
+          <Countdown onEnd={() => setPhase('run')} />
         </>
       ) : (
         <>
@@ -323,6 +329,145 @@ export function DeterminationBlock({ item, mode, settings, onDone }: BlockProps<
         </>
       )}
     </div>
+  );
+}
+
+const keyName = (k: string) => (k === ' ' ? 'Leertaste' : k.toUpperCase());
+
+/**
+ * Übungsphase des Determinationstests (zählt nicht): Runde 1 jede Reizart
+ * einmal mit Legende, Runde 2 ohne Legende. Weiter erst nach der richtigen
+ * Taste; Fehler in Runde 2 werden mit Legende wiederholt.
+ */
+function DtPractice({
+  keys,
+  sound,
+  onDone,
+}: {
+  keys: string[];
+  sound: boolean;
+  onDone: () => void;
+}) {
+  const [queue, setQueue] = useState<{ stim: number; legend: boolean }[]>(() => {
+    const shuffle = (a: number[]) => {
+      const b = [...a];
+      for (let i = b.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [b[i], b[j]] = [b[j], b[i]];
+      }
+      return b;
+    };
+    const all = [0, 1, 2, 3, 4, 5, 6];
+    return [
+      ...shuffle(all).map((stim) => ({ stim, legend: true })),
+      ...shuffle(all).map((stim) => ({ stim, legend: false })),
+    ];
+  });
+  const [i, setI] = useState(0);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const [ok, setOk] = useState(false);
+  const cur = queue[Math.min(i, queue.length - 1)];
+
+  // Ton bei jedem neuen Tonreiz abspielen
+  useEffect(() => {
+    if (cur && cur.stim >= 5 && sound) playTone(cur.stim === 5 ? 1000 : 400, 300, 150);
+  }, [i, cur, sound]);
+
+  const press = (k: number) => {
+    if (!cur || ok) return;
+    if (k === cur.stim) {
+      setWrong(null);
+      setOk(true);
+      setTimeout(() => {
+        setOk(false);
+        if (i + 1 >= queue.length) onDone();
+        else setI(i + 1);
+      }, 350);
+    } else {
+      setWrong(
+        `Das war ${DT_NAMES[cur.stim]}: Taste ${keyName(keys[cur.stim])}. Du hast ${DT_NAMES[k] ?? '?'} gedrückt.`,
+      );
+      if (!cur.legend) setQueue((q) => [...q, { stim: cur.stim, legend: true }]);
+    }
+  };
+  useKeys((e) => {
+    const k = keys.indexOf(e.key === ' ' ? ' ' : e.key.toLowerCase());
+    if (k < 0) return;
+    e.preventDefault();
+    press(k);
+  });
+
+  const legendOn = cur?.legend || !!wrong;
+  return (
+    <>
+      <div className="block-hint">
+        <strong>Übung (zählt nicht):</strong> Lerne die Zuordnung. Drück die Taste zum Reiz, es geht
+        erst weiter, wenn sie stimmt. {i < 7 ? 'Runde 1 mit Legende.' : 'Runde 2 ohne Legende.'}
+      </div>
+      <div className={'dt-stage' + (ok ? ' flash-ok' : wrong ? ' flash-bad' : '')}>
+        {cur && cur.stim < 5 && (
+          <div className="dt-circle" style={{ background: DT_COLORS[cur.stim] }} />
+        )}
+        {cur && cur.stim >= 5 && (
+          <div className="dt-tone">
+            ♪ {sound && !legendOn ? 'Ton' : cur.stim === 5 ? 'hoher Ton' : 'tiefer Ton'}
+          </div>
+        )}
+      </div>
+      {wrong && (
+        <div className="small" style={{ color: '#b91c1c', fontWeight: 600 }}>
+          {wrong}
+        </div>
+      )}
+      {legendOn && (
+        <div className="dt-legend">
+          {DT_NAMES.map((n, k) => (
+            <span key={k} className={'dt-key' + (cur?.stim === k && wrong ? ' hint' : '')}>
+              {k < 5 ? (
+                <span className="dt-dot" style={{ background: DT_COLORS[k] }} />
+              ) : (
+                <span>♪</span>
+              )}
+              {n}: <kbd>{keyName(keys[k])}</kbd>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="touch-pad dt-pad" aria-label="Antworttasten">
+        {DT_NAMES.map((n, k) => (
+          <button
+            key={k}
+            className="touch-key"
+            style={k < 5 ? { background: DT_COLORS[k] } : undefined}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              press(k);
+            }}
+            aria-label={n}
+          >
+            {k < 5 ? '' : k === 5 ? '♪ hoch' : '♪ tief'}
+          </button>
+        ))}
+      </div>
+      <div className="row" style={{ justifyContent: 'center' }}>
+        {sound && (
+          <>
+            <button className="btn small" onClick={() => playTone(1000, 300)}>
+              ▶ hoher Ton
+            </button>
+            <button className="btn small" onClick={() => playTone(400, 300)}>
+              ▶ tiefer Ton
+            </button>
+          </>
+        )}
+        <button className="linklike small" onClick={onDone}>
+          Übung überspringen
+        </button>
+      </div>
+      <div className="muted-ink small">
+        {Math.min(i + 1, queue.length)} von {queue.length}
+      </div>
+    </>
   );
 }
 

@@ -2274,3 +2274,14 @@ button.icon-btn {
     padding-bottom: 76px;
   }
 }
+.dt-key.hint {
+  outline: 2px solid #16a34a;
+  border-radius: 6px;
+  padding: 0 4px;
+}
+.dt-stage.flash-ok {
+  box-shadow: 0 0 0 4px #16a34a;
+}
+.dt-stage.flash-bad {
+  box-shadow: 0 0 0 4px #dc2626;
+}

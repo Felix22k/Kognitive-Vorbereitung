@@ -77,3 +77,49 @@ describe('Testbatterie', () => {
     expect(restBaseline(results, 'wahlreaktion', runs[0].startedAt)).toBe(420);
   });
 });
+
+describe('Auswertung rechnet mit den Einstellungen des Teils', () => {
+  it('Doppelaufgabe Kurzform: höchstens 100 %, Dauer 90 s', async () => {
+    const { partResult } = await import('./standort');
+    const part = batterie(new Date()).find((p) => p.moduleId === 'doppelaufgabe')!;
+    const gen = MODULE_BY_ID.doppelaufgabe.generator!;
+    const it = gen.generate(42, 3, part.opts) as { prompt: { questions: unknown[] } };
+    const n = it.prompt.questions.length;
+    const answer = {
+      type: 'block',
+      data: {
+        main: Array.from({ length: 40 }, (_, k) => ({
+          phase: k < 15 ? 'single' : 'dual',
+          t: k * 1000,
+          correct: true,
+          rtMs: 800,
+        })),
+        side: Array.from({ length: n }, (_, q) => ({ q, correct: true, rtMs: 2000 })),
+      },
+    };
+    const attempt = {
+      id: 'a',
+      sessionId: 's',
+      itemId: 'i',
+      moduleId: 'doppelaufgabe',
+      mode: 'test' as const,
+      generatorId: 'doppelaufgabe',
+      generatorVersion: 1,
+      seed: 42,
+      level: 3,
+      tags: [],
+      answer,
+      answerLabel: '',
+      correctAnswer: null,
+      correctLabel: '',
+      correct: true,
+      timedOut: false,
+      rtMs: 120000,
+      timestamp: '2026-12-02T10:00:00.000Z',
+      belastet: false,
+    };
+    const r = partResult(part, [attempt], gen);
+    expect(r.value).toBe(100);
+    expect(r.detail).toContain('Rechnen 100 %');
+  });
+});

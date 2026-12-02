@@ -234,7 +234,7 @@ export function partResult(
       for (const a of attempts) {
         const d = blockData(a);
         if (!d) continue;
-        const it = gen.generate(a.seed, a.level) as { prompt: VmPrompt };
+        const it = gen.generate(a.seed, a.level, part.opts) as { prompt: VmPrompt };
         const sc = vmScore(it.prompt, (d.answers as VmAnswer[]) ?? []);
         correct += sc.correct;
         total += sc.total;
@@ -253,7 +253,9 @@ export function partResult(
     case 'doppelaufgabe': {
       const d = blockData(attempts[0]);
       if (!d || !gen) return empty;
-      const it = gen.generate(attempts[0].seed, attempts[0].level) as { prompt: DaPrompt };
+      const it = gen.generate(attempts[0].seed, attempts[0].level, part.opts) as {
+        prompt: DaPrompt;
+      };
       const sc = daScore(
         (d.main as DaMainResult[]) ?? [],
         (d.side as DaSideResult[]) ?? [],
